@@ -1,0 +1,11 @@
+config.json
+runs/
+__pycache__/
+*.pyc
+tasks.json
+data/
+
+# 本地预览截图（含 QA/演示界面与测试数据，不纳入仓库）
+docs/brand-preview/
+docs/platform-console-preview/
+form-preview/

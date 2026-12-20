@@ -1,0 +1,2312 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OVERDRIVE · 超频投放中枢</title>
+<meta name="description" content="OVERDRIVE · 超频投放中枢 — 短剧出海多平台广告投放私有部署工作台">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23007aff'/%3E%3Cpath d='M13.4 2.8 5 13.2h5.6L9.2 21.2 18.6 9.8h-5.8l.6-7z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css">
+<script src="/theme.js"></script>
+</head>
+<body>
+<!-- 启动校验闸门：在 /api/iam/me 返回前不渲染后台；未登录时切到登录屏，后台保持隐藏 -->
+<div id="bootGate" class="boot-gate" role="status" aria-live="polite">
+  <div class="boot-card">
+    <div class="boot-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="30" height="30" fill="#fff" stroke="none"><path d="M13.4 2.8 5 13.2h5.6L9.2 21.2 18.6 9.8h-5.8l.6-7z"/></svg>
+    </div>
+    <div class="boot-brand">OVERDRIVE</div>
+    <div class="boot-sub">超频投放中枢</div>
+    <div class="boot-bar"><span></span></div>
+    <p class="boot-hint">正在安全校验登录状态…</p>
+  </div>
+</div>
+<div class="app" id="appRoot" hidden>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark"></div>
+      <div>
+        <div class="brand-name">OVERDRIVE</div>
+        <div class="brand-sub">超频投放中枢 · v1.0</div>
+      </div>
+    </div>
+    <nav id="nav">
+      <button class="nav-item active" data-view="overview">概览</button>
+      <button class="nav-item" data-view="create">创建广告</button>
+      <button class="nav-item" data-view="jobs">任务 <span class="nav-badge" id="navJobsBadge" hidden></span></button>
+      <button class="nav-item" data-view="assets">素材库</button>
+      <button class="nav-item" data-view="reports">报表</button>
+      <button class="nav-item" data-view="rules">规则</button>
+      <button class="nav-item" data-view="growth">增长</button>
+      <button class="nav-item" data-view="signals">信号</button>
+      <button class="nav-item" data-view="guard">风控</button>
+      <button class="nav-item" data-view="editor">任务编辑</button>
+      <button class="nav-item" data-view="run">预览与运行</button>
+      <button class="nav-item" data-view="runs">运行记录</button>
+      <button class="nav-item" data-view="settings">设置</button>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="badge" id="modeBadge">dry-run</div>
+      <div class="hint">仅监听 127.0.0.1<br>默认不发送任何请求</div>
+    </div>
+  </aside>
+
+  <!-- ===== PC 桌面外壳：左侧导航 + 顶部面包屑（适配 Meta / TikTok 广告后台布局） ===== -->
+  <aside class="pc-sidebar" id="pcSidebar" aria-label="主导航">
+    <div class="pc-brand">
+      <div class="pc-logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" stroke="none"><path d="M13.4 2.8 5 13.2h5.6L9.2 21.2 18.6 9.8h-5.8l.6-7z"/></svg>
+      </div>
+      <div>
+        <div class="pc-brand-name">OVERDRIVE</div>
+        <div class="pc-brand-sub">超频投放中枢</div>
+      </div>
+    </div>
+    <nav class="pc-nav" id="pcNav">
+      <div class="pc-nav-label" id="navPlatformLabel" hidden>平台后台</div>
+      <button class="pc-nav-item" type="button" data-nav="platform" data-pl-tab="dash" id="navPlatformBtn" hidden>
+        <svg viewBox="0 0 24 24"><path d="M4 13a8 8 0 0 1 16 0"/><path d="M12 13l3.2-3.2"/><path d="M4 17h16M6.5 20h11"/></svg><span>运营看板</span>
+      </button>
+      <button class="pc-nav-item" type="button" data-nav="platform" data-pl-tab="tenants" data-pl-only="1" hidden>
+        <svg viewBox="0 0 24 24"><path d="M3.5 21V8.5L12 4l8.5 4.5V21"/><path d="M9 21v-6h6v6M9.5 10.5h.01M14.5 10.5h.01"/></svg><span>客户管理</span>
+      </button>
+      <button class="pc-nav-item" type="button" data-nav="platform" data-pl-tab="users" data-pl-only="1" hidden>
+        <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5.2a3 3 0 010 5.6M18 20c0-2.2-.8-4.2-2.2-5.6"/></svg><span>用户管理</span>
+      </button>
+      <button class="pc-nav-item" type="button" data-nav="platform" data-pl-tab="audit" data-pl-only="1" hidden>
+        <svg viewBox="0 0 24 24"><path d="M6 3.5h9l4 4V20a1 1 0 01-1 1H6a1 1 0 01-1-1V4.5a1 1 0 011-1z"/><path d="M15 3.5V8h4M8.5 12h7M8.5 16h5"/></svg><span>审计日志</span>
+      </button>
+      <button class="pc-nav-item" type="button" data-nav="platform" data-pl-tab="staff" data-pl-only="1" data-pl-super="1" id="navPlatformStaff" hidden>
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"/><path d="M5 20c0-3.6 3.1-6.4 7-6.4s7 2.8 7 6.4"/><path d="M19 4.5l1 2 2 .3-1.5 1.5.4 2-1.9-1-1.9 1 .4-2L16 6.8l2-.3 1-2z"/></svg><span>团队管理</span>
+      </button>
+      <button class="pc-nav-item" type="button" data-nav="platform" data-pl-tab="settings" data-pl-only="1" data-pl-super="1" id="navPlatformSettings" hidden>
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 00-.1-1.2l2-1.5-2-3.5-2.4 1a7 7 0 00-2-1.2L14 3h-4l-.5 2.6a7 7 0 00-2 1.2l-2.4-1-2 3.5 2 1.5A7 7 0 005 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.5 2.4-1a7 7 0 002 1.2L10 21h4l.5-2.6a7 7 0 002-1.2l2.4 1 2-3.5-2-1.5c.1-.4.1-.8.1-1.2z"/></svg><span>系统设置</span>
+      </button>
+      <div class="pc-nav-label">总览</div>
+      <button class="pc-nav-item active" type="button" data-nav="dashboard">
+        <svg viewBox="0 0 24 24"><path d="M4 13a8 8 0 0 1 16 0"/><path d="M12 13l3.2-3.2"/><path d="M4 17h16M6.5 20h11"/></svg><span>看板</span>
+      </button>
+      <div class="pc-nav-label">广告</div>
+      <button class="pc-nav-item" type="button" data-nav="create">
+        <svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M12 9v6M9 12h6"/></svg><span>创建广告</span>
+      </button>
+      <button class="pc-nav-item" type="button" data-nav="jobs">
+        <svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span>任务</span>
+      </button>
+      <button class="pc-nav-item" type="button" data-nav="templates">
+        <svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="6" rx="2"/><rect x="3.5" y="13.5" width="17" height="6" rx="2"/></svg><span>模板库</span>
+      </button>
+
+      <div class="pc-nav-label">数据与优化</div>
+      <button class="pc-nav-item" type="button" data-nav="overview">
+        <svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg><span>概览</span>
+      </button>
+      <button class="pc-nav-item" type="button" data-nav="dramas">
+        <svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M8 4.5v15M16 4.5v15M3.5 9.5h4.5M3.5 14.5h4.5M16 9.5h4.5M16 14.5h4.5"/></svg><span>剧目</span>
+      </button>
+      <button class="pc-nav-item" type="button" data-nav="assets">
+        <svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><circle cx="9" cy="10" r="1.5"/><path d="M4 17l4.5-4.5 3.3 3.1 3.2-2.6L20 17"/></svg><span>素材库</span>
+      </button>
+      <button class="pc-nav-item" type="button" data-nav="resources">
+        <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="1.6"/><circle cx="14" cy="12" r="1.6"/><circle cx="10" cy="18" r="1.6"/></svg><span>资源池</span>
+      </button>
+      <button class="pc-nav-item" type="button" data-nav="reports">
+        <svg viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M7 16V9M12 16V5M17 16v-4"/></svg><span>报表</span>
+      </button>
+      <button class="pc-nav-item" type="button" data-nav="rules">
+        <svg viewBox="0 0 24 24"><path d="M13 3L5 13h6l-1 8 8-11h-6l1-7z"/></svg><span>规则</span>
+      </button>
+      <button class="pc-nav-item" type="button" data-nav="growth">
+        <svg viewBox="0 0 24 24"><path d="M4 18l5-6 4 3 7-9"/><path d="M15 6h5v5"/></svg><span>增长</span>
+      </button>
+      <button class="pc-nav-item" type="button" data-nav="signals">
+        <svg viewBox="0 0 24 24"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg><span>信号</span>
+      </button>
+      <button class="pc-nav-item" type="button" data-nav="guard">
+        <svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><span>风控</span>
+      </button>
+
+      <div class="pc-nav-label">工具</div>
+      <button class="pc-nav-item" type="button" data-nav="editor">
+        <svg viewBox="0 0 24 24"><path d="M9 5C7 5 7 8 7 9s0 3-2 3c2 0 2 2 2 3s0 4 2 4M15 5c2 0 2 3 2 4s0 3 2 3c-2 0-2 2-2 3s0 4-2 4"/></svg><span>任务编辑</span>
+      </button>
+      <button class="pc-nav-item" type="button" data-nav="run">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M10 9l5 3-5 3z"/></svg><span>预览与运行</span>
+      </button>
+      <button class="pc-nav-item" type="button" data-nav="runs">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>运行记录</span>
+      </button>
+
+      <div class="pc-nav-label">系统</div>
+      <button class="pc-nav-item" type="button" data-nav="platforms">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.4 3.8 5.3 3.8 8.5s-1.3 6.1-3.8 8.5c-2.5-2.4-3.8-5.3-3.8-8.5S9.5 5.9 12 3.5z"/></svg><span>渠道接入</span>
+      </button>
+      <button class="pc-nav-item" type="button" data-nav="users">
+        <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5.2a3 3 0 010 5.6M18 20c0-2.2-.8-4.2-2.2-5.6"/></svg><span>用户与权限</span>
+      </button>
+      <button class="pc-nav-item" type="button" data-nav="settings">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 00-.1-1.2l2-1.5-2-3.5-2.4 1a7 7 0 00-2-1.2L14 3h-4l-.5 2.6a7 7 0 00-2 1.2l-2.4-1-2 3.5 2 1.5A7 7 0 005 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.5 2.4-1a7 7 0 002 1.2L10 21h4l.5-2.6a7 7 0 002-1.2l2.4 1 2-3.5-2-1.5c.1-.4.1-.8.1-1.2z"/></svg><span>设置</span>
+      </button>
+      <button class="pc-nav-item" type="button" data-nav="me">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><span>我的</span>
+      </button>
+    </nav>
+    <div class="pc-side-foot">
+      <div class="pc-service"><span class="dot" id="pcStatusDot"></span><span id="pcStatusText">服务运行正常</span></div>
+      <div class="pc-mode-pill">超频中枢 · 干跑默认</div>
+      <div class="pc-theme">
+        <span class="pc-theme-title">外观</span>
+        <div class="pc-theme-seg" role="group" aria-label="界面外观">
+          <button type="button" class="pc-theme-btn" data-theme-opt="auto" title="跟随系统" aria-label="跟随系统外观"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button>
+          <button type="button" class="pc-theme-btn" data-theme-opt="light" title="浅色模式" aria-label="浅色模式"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.6v2.1M12 19.3v2.1M4.7 4.7l1.5 1.5M17.8 17.8l1.5 1.5M2.6 12h2.1M19.3 12h2.1M4.7 19.3l1.5-1.5M17.8 6.2l1.5-1.5"/></svg></button>
+          <button type="button" class="pc-theme-btn" data-theme-opt="dark" title="深色模式" aria-label="深色模式"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.4A8.6 8.6 0 0 1 9.6 3.4a7.1 7.1 0 1 0 11 11z"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="pc-topbar">
+      <div class="pc-crumb">
+        <span class="pc-crumb-root">超频投放中枢</span>
+        <span class="pc-crumb-sep">/</span>
+        <span class="pc-crumb-current" id="pcCrumb">看板</span>
+        <span class="pc-crumb-desc" id="pcDesc"></span>
+      </div>
+      <div class="pc-top-actions">
+        <div class="notif-wrap" id="notifWrap">
+          <button class="btn ghost tiny notif-bell" type="button" id="notifBell" aria-label="通知中心" title="通知中心" aria-haspopup="true" aria-expanded="false">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.5a6 6 0 0 1 12 0c0 4 1.5 5.5 2.2 6.3H3.8C4.5 15 6 13.5 6 9.5z"/><path d="M9.8 19a2.3 2.3 0 0 0 4.4 0"/></svg>
+            <span class="notif-badge" id="notifBadge" hidden>0</span>
+          </button>
+          <div class="notif-panel" id="notifPanel" hidden>
+            <div class="notif-head">
+              <b>通知中心</b>
+              <button class="btn ghost tiny" type="button" id="notifReadAll">全部已读</button>
+            </div>
+            <div class="rep-seg notif-tabs" id="notifTabs" role="group" aria-label="通知筛选">
+              <button type="button" data-notif-status="all" class="active">全部</button>
+              <button type="button" data-notif-status="unread">未读</button>
+              <button type="button" data-notif-status="read">已读</button>
+            </div>
+            <div class="notif-list" id="notifList"><div class="notif-empty">暂无通知</div></div>
+          </div>
+        </div>
+        <div class="lang-switch" data-lang-switch data-no-i18n role="group" aria-label="Language / 语言">
+          <button type="button" data-lang="zh" class="active">中文</button>
+          <button type="button" data-lang="en">EN</button>
+          <button type="button" data-lang="ja">日本語</button>
+        </div>
+        <span class="pc-env-pill"><span class="dot"></span>私有部署 · 服务端</span>
+        <button class="btn ghost tiny" type="button" id="pcRefreshBtn">刷新状态</button>
+        <button class="btn ghost tiny" type="button" id="pcSettingsBtn">设置</button>
+        <button class="btn ghost tiny pc-top-logout" type="button" id="topLogoutBtn" hidden>退出登录</button>
+      </div>
+    </header>
+
+    <header class="topbar">
+      <div>
+        <h1 id="viewTitle">概览</h1>
+        <p id="viewDesc">查看服务环境与当前配置状态</p>
+      </div>
+      <div class="topbar-actions">
+        <span class="dot" id="statusDot"></span>
+        <span id="statusText">检查中</span>
+        <button class="btn ghost" id="refreshBtn">刷新状态</button>
+      </div>
+    </header>
+
+    <div class="content">
+      <div class="tool-nav" id="toolNav" hidden>
+        <button class="btn ghost tiny" type="button" id="toolBackBtn">← 返回我的资料</button>
+        <button class="tool-tab" type="button" data-tool="platform" id="toolPlatformTab" hidden>平台后台</button>
+        <button class="tool-tab" type="button" data-tool="dashboard">看板</button>
+        <button class="tool-tab" type="button" data-tool="dramas">剧目</button>
+        <button class="tool-tab" type="button" data-tool="templates">模板库</button>
+        <button class="tool-tab" type="button" data-tool="assets">素材库</button>
+        <button class="tool-tab" type="button" data-tool="resources">资源池</button>
+        <button class="tool-tab" type="button" data-tool="reports">报表</button>
+        <button class="tool-tab" type="button" data-tool="rules">规则</button>
+        <button class="tool-tab" type="button" data-tool="editor">任务编辑</button>
+        <button class="tool-tab" type="button" data-tool="run">预览与运行</button>
+        <button class="tool-tab" type="button" data-tool="runs">运行记录</button>
+        <button class="tool-tab" type="button" data-tool="platforms">渠道</button>
+        <button class="tool-tab" type="button" data-tool="settings">设置</button>
+        <button class="tool-tab" type="button" data-tool="overview">概览</button>
+      </div>
+      <!-- ===== 看板（登录后默认首屏：账户广告与全站数据汇总） ===== -->
+      <section class="view active" id="view-dashboard">
+        <div class="dash-hero">
+          <div class="dash-hero-main">
+            <span class="dash-hero-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13a8 8 0 0 1 16 0"/><path d="M12 13l3.2-3.2"/><path d="M4 17h16M6.5 20h11"/></svg>
+            </span>
+            <div class="dash-hero-text">
+              <h2 id="dashHello">投放看板</h2>
+              <p id="dashSub">汇总当前账户的投放数据、广告结构与运营信号。</p>
+              <div class="env-hero-pills" id="dashPills"></div>
+            </div>
+          </div>
+          <div class="dash-hero-controls">
+            <div class="rep-seg dash-preset" id="dashPresetGroup" role="group" aria-label="日期范围">
+              <button type="button" data-dash-preset="7" class="active">近 7 天</button>
+              <button type="button" data-dash-preset="14">近 14 天</button>
+              <button type="button" data-dash-preset="30">近 30 天</button>
+              <button type="button" data-dash-preset="0">全部</button>
+            </div>
+            <select id="dashAccount" class="select-sm dash-account" aria-label="广告账户"><option value="">全部账户</option></select>
+            <button class="btn ghost tiny" type="button" id="dashMetricSettingsBtn">指标设置</button>
+            <button class="btn ghost tiny" type="button" id="dashRefreshBtn">刷新</button>
+          </div>
+        </div>
+        <div class="row dash-board-row">
+          <div class="rep-seg dash-boards" id="dashBoardSeg" role="group" aria-label="看板模板"></div>
+          <div class="rep-seg dash-channels" id="dashChannelGroup" role="group" aria-label="渠道筛选" hidden></div>
+        </div>
+
+        <div class="dash-kpis" id="dashKpis"></div>
+
+        <div class="dash-grid dash-grid-main">
+          <div class="panel dash-trend-panel" data-dash-panel="trend">
+            <div class="panel-head">
+              <div class="dash-panel-title"><h2>投放走势</h2><span class="muted" id="dashTrendSub"></span></div>
+              <div class="rep-seg dash-metric-seg" id="dashMetricSeg" role="group" aria-label="走势指标">
+                <button type="button" data-dash-metric="spend" class="active">消耗</button>
+                <button type="button" data-dash-metric="impressions">展示</button>
+                <button type="button" data-dash-metric="clicks">点击</button>
+                <button type="button" data-dash-metric="conversions">转化</button>
+                <button type="button" data-dash-metric="revenue">收入</button>
+              </div>
+            </div>
+            <div id="dashTrendChart" class="dash-chart"></div>
+            <div class="muted dash-chart-note" id="dashTrendNote"></div>
+          </div>
+          <div class="panel dash-signal-panel" data-dash-panel="signals">
+            <div class="panel-head"><h2>运营信号</h2><span class="muted">护栏 · 规则 · 疲劳 · 凭据</span></div>
+            <div id="dashSignals" class="dash-signals"></div>
+          </div>
+        </div>
+
+        <div class="dash-grid dash-grid-main">
+          <div class="panel" data-dash-panel="stats">
+            <div class="panel-head"><h2>业务实况</h2><span class="muted">任务 · 台账 · 数据 · 规则 · 素材</span></div>
+            <div class="dash-stats" id="dashStats"></div>
+          </div>
+          <div class="panel" data-dash-panel="platforms">
+            <div class="panel-head"><h2>渠道与账户</h2><span class="muted" id="dashPlatSub"></span></div>
+            <div id="dashPlatforms" class="dash-platforms"></div>
+          </div>
+        </div>
+
+        <div class="dash-grid dash-grid-main">
+          <div class="panel" data-dash-panel="ranking">
+            <div class="panel-head"><h2>广告系列排行</h2><span class="muted" id="dashRankSub">按消耗降序 · Top 6</span></div>
+            <div id="dashRanking" class="dash-ranking"></div>
+          </div>
+          <div class="panel" data-dash-panel="runs">
+            <div class="panel-head"><h2>最近台账</h2><span class="muted">最近 5 份运行记录</span></div>
+            <div id="dashRecentRuns" class="dash-runs"></div>
+          </div>
+        </div>
+
+        <div class="panel dash-quick-panel" data-dash-panel="quick">
+          <div class="panel-head"><h2>快捷入口</h2><span class="muted">常用操作直达</span></div>
+          <div class="dash-quick" id="dashQuick"></div>
+        </div>
+      </section>
+
+      <!-- ===== 概览 ===== -->
+      <section class="view" id="view-overview">
+        <div class="env-hero" id="envHero">
+          <div class="env-hero-main">
+            <div class="env-hero-ico" aria-hidden="true"></div>
+            <div><h2>正在检测服务环境…</h2><p>读取配置、凭据与数据状态。</p></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <h2>环境状态</h2>
+            <div class="row">
+              <button class="btn ghost tiny" id="envCheckBtn" type="button">运行环境自检</button>
+              <button class="btn ghost tiny" id="envCopyBtn" type="button">复制诊断信息</button>
+            </div>
+          </div>
+          <div class="env-grid" id="envGrid"></div>
+          <details class="env-raw" id="envRaw">
+            <summary>原始诊断数据（排障用）</summary>
+            <pre id="doctorJson" class="code">载入中…</pre>
+          </details>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>快速开始</h2></div>
+          <ol class="steps">
+            <li>在「设置」里填入你自己的 API 凭据（令牌与 App Secret 加密保存在凭据保险库）。</li>
+            <li>在「创建广告」里选择投放渠道并填写对应表单（当前 Meta 可创建，其余渠道接入中），点「立即创建」——默认干跑，不访问任何服务。</li>
+            <li>在「任务」里看实时状态、进度与成功/失败数；需要真实发送时勾选「真实执行」并确认。</li>
+            <li>也可在「任务编辑」里用可视化表单批量配置任务（展开底部 JSON 可微调），再到「预览与运行」生成预览并干跑。</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- ===== 创建 Facebook 广告（按原程序 UI 逻辑对齐） ===== -->
+      <section class="view" id="view-create">
+        <div class="create-top">
+        <div class="create-head">
+          <h1 id="createHeading">创建 Meta 广告</h1>
+        </div>
+
+        <!-- 第 1 步：先选投放平台 -->
+        <div class="channel-strip" id="createChannelStrip" aria-label="投放平台">
+          <span class="channel-strip-label"><i class="flow-step">1</i>投放平台</span>
+          <div class="ch-list" id="createChannelList" role="group" aria-label="选择投放平台"></div>
+          <button class="ch-manage" type="button" data-create-manage="all">渠道管理 →</button>
+        </div>
+
+        <!-- 第 2 步：只展示当前所选平台的投放账户（可多选） -->
+        <div class="create-accounts" id="createAccounts" aria-label="当前平台投放账户">
+          <div class="ca-head">
+            <div class="ca-title">
+              <i class="flow-step">2</i>
+              <b>投放账户</b>
+              <span class="ca-plat" id="createAccPlat"></span>
+              <span class="ca-count" id="createAccCount"></span>
+            </div>
+            <div class="ca-ops">
+              <button type="button" class="link-btn" id="createAccAll">全选</button>
+              <button type="button" class="link-btn" id="createAccNone">清空</button>
+              <span class="ca-ops-sep" aria-hidden="true"></span>
+              <button type="button" class="btn ghost tiny" id="createAccAdd">＋ 添加账户</button>
+              <button type="button" class="btn ghost tiny" id="createAccManage">管理渠道账户</button>
+            </div>
+          </div>
+          <div class="ca-list" id="createAccountList" role="group" aria-label="当前平台的投放账户列表"></div>
+          <div class="ca-hint" id="createAccHint" hidden></div>
+        </div>
+        </div>
+
+        <!-- 非 Meta 平台：按开放平台文档生成的创建参数表单（schema-driven；布局对齐 Meta 双栏 + 发布设置） -->
+        <div class="adapter-shell" id="createAdapter" hidden>
+          <div class="adapter-main">
+            <div id="caLoading" class="panel adapter-loading">正在读取平台参数定义…</div>
+            <div class="panel adapter-api" id="caApiPanel" hidden>
+              <div class="panel-head adapter-api-head">
+                <h2 id="caTitle">平台创建参数</h2>
+                <span class="muted" id="caMeta"></span>
+                <a class="adapter-docs" id="caDocs" href="#" target="_blank" rel="noopener">查看官方开发文档 ↗</a>
+              </div>
+              <div class="adapter-banner" id="caBanner"></div>
+            </div>
+            <div id="caGroups" class="adapter-groups" hidden></div>
+            <div class="panel adapter-card adapter-creative-wrap" id="caCreativeWrap" hidden>
+              <div class="panel-head adapter-card-head">
+                <h2>广告创意 Creative</h2>
+                <span class="muted adapter-card-desc" id="caCreativeNote"></span>
+              </div>
+              <div id="caCreative" class="form adapter-fields"></div>
+            </div>
+          </div>
+          <aside class="adapter-rail">
+            <div class="panel submit-panel adapter-submit" id="caActions" hidden>
+              <button class="btn primary block" type="button" id="caSubmitBtn">立即创建（干跑入库）</button>
+              <div class="msg" id="caMsg"></div>
+              <div class="form-ready" id="caReady">
+                <div class="form-ready-head"><span>必填项</span><b id="caReadyCount">—</b></div>
+                <div class="form-ready-bar"><i id="caReadyBar"></i></div>
+                <div class="form-ready-miss" id="caReadyMiss"></div>
+              </div>
+              <div class="adapter-submit-sec">
+                <button class="btn ghost block" type="button" id="caPreviewBtn">预览 API 载荷（干跑）</button>
+                <button class="btn ghost block" type="button" id="caResetBtn">重置为默认值</button>
+              </div>
+              <div class="submit-extra">
+                <span class="muted">默认干跑：只生成计划与台账，不访问任何服务</span>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <!-- 广告设置 -->
+        <div data-create-meta class="panel panel-settings">
+          <div class="panel-head"><h2>广告设置</h2></div>
+          <div class="form">
+            <div class="field span-2 full-row">
+              <label>广告系列</label>
+              <div class="radio-group" id="cc_campaign_selection">
+                <label class="radio"><input type="radio" name="cc_campaign_selection" value="new" checked> 创建新系列</label>
+                <label class="radio"><input type="radio" name="cc_campaign_selection" value="existing"> 使用现有系列</label>
+              </div>
+            </div>
+            <div class="field">
+              <label for="cc_account">广告账户 <span class="req">*</span></label>
+              <input id="cc_account" placeholder="" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="cc_page">主页编号 <span class="req">*</span></label>
+              <input id="cc_page" placeholder="" autocomplete="off">
+            </div>
+            <div class="field span-2" id="wrap_campaign_name">
+              <label for="cc_campaign_name">系列名称 <span class="req">*</span></label>
+              <input id="cc_campaign_name" placeholder="" autocomplete="off">
+            </div>
+            <div class="field span-2" id="wrap_campaign_id" hidden>
+              <label for="cc_campaign_id">系列编号 <span class="req">*</span></label>
+              <input id="cc_campaign_id" placeholder="" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="cc_objective">广告目标 <span class="req">*</span></label>
+              <select id="cc_objective"></select>
+              <div class="field-help">需与下方优化目标 / 计费事件匹配</div>
+            </div>
+            <div class="field span-3">
+              <label>特殊广告类别</label>
+              <div class="chk-chips" id="cc_special_cats">
+                <label class="chk-chip"><input type="checkbox" data-special value="HOUSING"><span>住房</span></label>
+                <label class="chk-chip"><input type="checkbox" data-special value="EMPLOYMENT"><span>就业</span></label>
+                <label class="chk-chip"><input type="checkbox" data-special value="CREDIT"><span>信贷</span></label>
+                <label class="chk-chip"><input type="checkbox" data-special value="ISSUES_ELECTIONS_POLITICS"><span>社会议题 / 选举 / 政治</span></label>
+                <label class="chk-chip"><input type="checkbox" data-special value="ONLINE_GAMBLING_AND_GAMING"><span>在线赌博与游戏</span></label>
+                <label class="chk-chip"><input type="checkbox" data-special value="FINANCIAL_PRODUCTS_SERVICES"><span>金融产品与服务</span></label>
+              </div>
+              <div class="field-help">合规类别按需勾选；非此类广告留空</div>
+            </div>
+          </div>
+          <input type="hidden" id="cc_name" value="">
+        </div>
+
+        <!-- 预算和排期 -->
+        <div data-create-meta class="panel">
+          <div class="panel-head"><h2>预算和排期</h2><span class="muted">金额单位：分（例如 $10 = 1000）· 总预算需填起止时间，分时排期仅支持总预算</span></div>
+          <div class="form">
+            <div class="field">
+              <label for="cc_budget_strategy">预算策略</label>
+              <select id="cc_budget_strategy">
+                <option value="campaign">广告系列预算</option>
+                <option value="adset">广告组预算</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="cc_budget_type">预算周期</label>
+              <select id="cc_budget_type">
+                <option value="daily">日预算（daily_budget）</option>
+                <option value="lifetime">总预算（lifetime_budget）</option>
+              </select>
+            </div>
+            <div class="field" id="wrap_campaign_budget">
+              <label for="cc_campaign_budget">系列预算 <span class="req">*</span></label>
+              <input id="cc_campaign_budget" type="number" min="1" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="cc_adset_count">广告组数量 <span class="req">*</span></label>
+              <input id="cc_adset_count" type="number" min="1" value="200">
+            </div>
+            <div class="field" id="wrap_adset_budget" hidden>
+              <label for="cc_adset_budget">每组预算 <span class="req">*</span></label>
+              <input id="cc_adset_budget" type="number" min="1" value="1" autocomplete="off">
+            </div>
+            <div class="field" id="wrap_adset_spend_limit">
+              <label for="cc_adset_spend_limit">每组限额</label>
+              <input id="cc_adset_spend_limit" type="number" min="1" value="1" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="cc_bid_strategy">竞价策略</label>
+              <select id="cc_bid_strategy"></select>
+            </div>
+            <div class="field" id="wrap_bid_amount" hidden>
+              <label for="cc_bid_amount">竞价金额 <span class="req">*</span></label>
+              <input id="cc_bid_amount" type="number" min="1" autocomplete="off">
+            </div>
+            <div class="field" id="wrap_roas" hidden>
+              <label for="cc_roas_target">回报目标 <span class="req">*</span></label>
+              <input id="cc_roas_target" type="number" step="0.01" min="0.01" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="cc_start_time">开始时间</label>
+              <input id="cc_start_time" type="datetime-local">
+            </div>
+            <div class="field">
+              <label for="cc_end_time">结束时间</label>
+              <input id="cc_end_time" type="datetime-local">
+            </div>
+            <div class="field" id="wrap_pacing" hidden>
+              <label for="cc_pacing_type">投放类型</label>
+              <select id="cc_pacing_type"></select>
+              <div class="field-help">使用加速投放时，请清除每组限额</div>
+            </div>
+            <div class="field">
+              <label for="cc_spend_cap">系列花费上限</label>
+              <input id="cc_spend_cap" type="number" min="1" placeholder="可选，单位分（例如 $100 = 10000）" autocomplete="off">
+            </div>
+          </div>
+          <p class="muted" id="cc_pacing_hint" hidden></p>
+
+          <div class="sub-block" id="cc_sched_block">
+            <div class="sub-block-head">
+              <label class="chk"><input type="checkbox" id="cc_schedule_enabled"> 分时投放排期（仅在选定日期与时段投放）</label>
+              <span class="muted">需配合「总预算」并填写开始 / 结束时间；按受众当地时间生效，至少 1 小时</span>
+            </div>
+            <div class="sched-grid" id="cc_sched_fields" hidden>
+              <div class="field">
+                <label>投放日</label>
+                <div class="chk-chips" id="cc_sched_days">
+                  <label class="chk-chip"><input type="checkbox" data-sched-day="1"><span>周一</span></label>
+                  <label class="chk-chip"><input type="checkbox" data-sched-day="2"><span>周二</span></label>
+                  <label class="chk-chip"><input type="checkbox" data-sched-day="3"><span>周三</span></label>
+                  <label class="chk-chip"><input type="checkbox" data-sched-day="4"><span>周四</span></label>
+                  <label class="chk-chip"><input type="checkbox" data-sched-day="5"><span>周五</span></label>
+                  <label class="chk-chip"><input type="checkbox" data-sched-day="6"><span>周六</span></label>
+                  <label class="chk-chip"><input type="checkbox" data-sched-day="0"><span>周日</span></label>
+                </div>
+              </div>
+              <div class="sched-time">
+                <div class="field">
+                  <label for="cc_sched_start">开始时间</label>
+                  <select id="cc_sched_start"></select>
+                </div>
+                <span class="sched-sep">—</span>
+                <div class="field">
+                  <label for="cc_sched_end">结束时间</label>
+                  <select id="cc_sched_end"></select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sub-block">
+            <div class="sub-block-head">
+              <b>频次控制（可选）</b>
+              <span class="muted">同一用户每 N 天内最多看到 M 次；仅优化目标为 REACH / THRUPLAY 时由 Meta 生效</span>
+            </div>
+            <div class="form" style="margin-top:10px">
+              <div class="field">
+                <label for="cc_freq_max">最多展示次数</label>
+                <input id="cc_freq_max" type="number" min="1" max="90" placeholder="1–90" autocomplete="off">
+              </div>
+              <div class="field">
+                <label for="cc_freq_days">统计周期（天）</label>
+                <input id="cc_freq_days" type="number" min="1" max="90" placeholder="1–90" autocomplete="off">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 转化 -->
+        <div data-create-meta class="panel">
+          <div class="panel-head"><h2>转化</h2></div>
+          <div class="res-ref-row">
+            <span class="res-ref-lbl">来源：选择已有</span>
+            <select class="select-sm res-ref-sel" id="ccResTracking" data-res-kind="tracking" aria-label="引用监测组"><option value="">监测组：不使用</option></select>
+            <select class="select-sm res-ref-sel" id="ccResDeeplink" data-res-kind="deeplink" aria-label="引用深链"><option value="">深链：不使用</option></select>
+            <span class="muted res-ref-note" data-res-note></span>
+          </div>
+          <div class="form">
+            <div class="field">
+              <label for="cc_performance_goal">成效目标</label>
+              <select id="cc_performance_goal"></select>
+            </div>
+            <div class="field">
+              <label for="cc_optimization_goal">优化目标</label>
+              <select id="cc_optimization_goal"></select>
+              <div class="field-help">需与广告目标匹配</div>
+            </div>
+            <div class="field">
+              <label for="cc_billing_event">计费事件</label>
+              <select id="cc_billing_event"></select>
+            </div>
+            <div class="field">
+              <label for="cc_attribution">归因窗口</label>
+              <select id="cc_attribution"></select>
+              <div class="field-help">不选跟随默认；部分目标仅支持固定窗口</div>
+            </div>
+            <div class="field">
+              <label for="cc_pixel_id">像素编号 <span class="req" id="cc_pixel_req">*</span></label>
+              <input id="cc_pixel_id" placeholder="" autocomplete="off">
+              <div class="field-help" id="cc_pixel_hint">转化 / 价值 / 潜在客户类优化目标必填</div>
+            </div>
+            <div class="field">
+              <label for="cc_conversion_event">转化事件</label>
+              <select id="cc_conversion_event"></select>
+            </div>
+            <div class="field" id="wrap_custom_event" hidden>
+              <label for="cc_custom_event">自定义事件 <span class="req">*</span></label>
+              <input id="cc_custom_event" value="firstDepositArrival" autocomplete="off">
+            </div>
+          </div>
+        </div>
+
+        <!-- 受众和版位 -->
+        <div data-create-meta class="panel">
+          <div class="panel-head"><h2>受众和版位</h2></div>
+          <div class="res-ref-row">
+            <span class="res-ref-lbl">来源：选择已有</span>
+            <select class="select-sm res-ref-sel" id="ccResGeo" data-res-kind="geo" aria-label="引用地域包"><option value="">地域包：不使用</option></select>
+            <select class="select-sm res-ref-sel" id="ccResAudience" data-res-kind="audience" aria-label="引用定向模板"><option value="">定向模板：不使用</option></select>
+            <span class="muted res-ref-note" data-res-note></span>
+          </div>
+          <div class="sub-title">投放地区 <span class="req">*</span><span class="muted" id="cc_countries_count" hidden></span></div>
+          <div class="ms" id="cc_country_ms">
+            <div class="ms-control" id="cc_countries_box">
+              <div class="ms-tags" id="cc_countries_tags"></div>
+              <input id="cc_country_search" class="ms-input" placeholder="请选择国家或地区" autocomplete="off">
+              <button type="button" class="ms-clear" id="cc_countries_clear" title="清空已选地区">×</button>
+            </div>
+            <div class="ms-dropdown" id="cc_countries" hidden></div>
+          </div>
+          <div class="field" style="margin-top:12px">
+            <label for="cc_excluded_countries">排除地区（可选）</label>
+            <input id="cc_excluded_countries" placeholder="国家代码，逗号分隔，例如 US,GB,CA" autocomplete="off">
+            <div class="field-help">不向这些国家 / 地区的用户投放；使用 ISO 两位代码（与投放地区同一套代码）</div>
+          </div>
+
+          <div class="form" style="margin-top:14px">
+            <div class="field">
+              <label for="cc_device_platforms">设备平台</label>
+              <select id="cc_device_platforms"></select>
+            </div>
+            <div class="field" id="wrap_user_os" hidden>
+              <label for="cc_user_os">用户系统</label>
+              <select id="cc_user_os"></select>
+            </div>
+            <div class="field">
+              <label>年龄限制</label>
+              <div class="age-range">
+                <input id="cc_age_min" type="number" min="18" max="65" placeholder="18" aria-label="年龄下限">
+                <span class="age-sep">-</span>
+                <input id="cc_age_max" type="number" min="18" max="65" placeholder="65+" aria-label="年龄上限">
+              </div>
+              <div class="field-help">全球最低18，泰国最低20</div>
+            </div>
+            <div class="field">
+              <label for="cc_gender">性别限制</label>
+              <select id="cc_gender"></select>
+            </div>
+          </div>
+
+          <div class="sub-title" style="margin-top:16px">语言</div>
+          <div class="ms" id="cc_locale_ms">
+            <div class="ms-control" id="cc_locale_box">
+              <div class="ms-tags" id="cc_locale_chips"></div>
+              <input id="cc_locale_search" class="ms-input" placeholder="搜索语言" autocomplete="off">
+            </div>
+            <div class="ms-dropdown" id="cc_locale_results" hidden></div>
+          </div>
+
+          <div class="sub-title" style="margin-top:16px">投放平台 <span class="req">*</span></div>
+          <div class="ms" id="cc_platform_ms">
+            <div class="ms-control" id="cc_platform_box">
+              <div class="ms-tags" id="cc_platform_tags"></div>
+              <input id="cc_platform_search" class="ms-input" placeholder="请选择" autocomplete="off">
+            </div>
+            <div class="ms-dropdown" id="cc_platform_options" hidden></div>
+          </div>
+
+          <div class="sub-title" style="margin-top:16px">版位控制</div>
+          <div>
+            <button class="btn ghost" type="button" id="cc_positions_btn">选择版位（已选 22 排除 0）</button>
+          </div>
+
+          <div class="divider-line"></div>
+
+          <!-- 自定义受众 / 人群包 -->
+          <div class="sub-head">
+            <div>
+              <b>自定义受众（人群包）</b>
+              <span class="muted" id="cc_aud_sub">读取当前广告账户下的自定义受众与相似受众（只读）；也可手动填受众 ID</span>
+            </div>
+            <button class="btn ghost tiny" type="button" id="cc_aud_fetch_btn">从 Meta 拉取受众列表（只读）</button>
+          </div>
+          <div class="aud-status" id="cc_aud_status" hidden></div>
+          <div class="aud-cols">
+            <div class="aud-box" data-aud-kind="include">
+              <div class="aud-box-head"><b>纳入人群包</b><span class="muted" id="cc_custom_aud_count">0 个</span></div>
+              <div class="aud-chips" id="cc_custom_aud_chips"></div>
+              <div class="aud-manual">
+                <input id="cc_custom_aud_manual" placeholder="手动输入受众 ID" inputmode="numeric" autocomplete="off">
+                <button type="button" class="btn ghost tiny" data-aud-manual="include">添加 ID</button>
+              </div>
+              <div class="aud-search-wrap" id="cc_custom_aud_picker_wrap" hidden>
+                <input id="cc_custom_aud_search" placeholder="搜索受众名称 / ID / 类型" autocomplete="off">
+                <div class="aud-picker" id="cc_custom_aud_picker"></div>
+              </div>
+            </div>
+            <div class="aud-box" data-aud-kind="exclude">
+              <div class="aud-box-head"><b>排除人群包</b><span class="muted" id="cc_excluded_custom_aud_count">0 个</span></div>
+              <div class="aud-chips" id="cc_excluded_custom_aud_chips"></div>
+              <div class="aud-manual">
+                <input id="cc_excluded_custom_aud_manual" placeholder="手动输入受众 ID" inputmode="numeric" autocomplete="off">
+                <button type="button" class="btn ghost tiny" data-aud-manual="exclude">添加 ID</button>
+              </div>
+              <div class="aud-search-wrap" id="cc_excluded_custom_aud_picker_wrap" hidden>
+                <input id="cc_excluded_custom_aud_search" placeholder="搜索受众名称 / ID / 类型" autocomplete="off">
+                <div class="aud-picker" id="cc_excluded_custom_aud_picker"></div>
+              </div>
+            </div>
+          </div>
+          <div class="field-help">纳入人群包后受众会收敛到这些人群（可再叠加地区、年龄、版位等）；相似受众在列表中类型为「相似受众」，勾选即可使用；同一受众不能同时纳入与排除。</div>
+
+          <!-- 细分定位：兴趣 / 行为 -->
+          <div class="sub-head" style="margin-top:16px">
+            <div>
+              <b>细分定位 · 兴趣与行为（可选）</b>
+              <span class="muted">搜索为只读网络请求，需要已配置的 Meta 访问令牌；也可手动填 ID；多个兴趣 / 行为之间为「或」</span>
+            </div>
+          </div>
+          <div class="aud-cols">
+            <div class="aud-box" data-target-kind="interests">
+              <div class="aud-box-head"><b>兴趣</b><span class="muted" id="cc_interest_count">0 个</span></div>
+              <div class="aud-chips" id="cc_interest_chips"></div>
+              <div class="aud-manual">
+                <input id="cc_interest_q" placeholder="关键词，如 drama / 短剧">
+                <button type="button" class="btn ghost tiny" id="cc_interest_search_btn">搜索</button>
+              </div>
+              <div class="aud-search-wrap" id="cc_interest_picker_wrap" hidden>
+                <div class="aud-picker" id="cc_interest_picker"></div>
+              </div>
+              <div class="aud-manual">
+                <input id="cc_interest_manual" placeholder="手动输入兴趣 ID" inputmode="numeric" autocomplete="off">
+                <button type="button" class="btn ghost tiny" data-target-manual="interests">添加 ID</button>
+              </div>
+            </div>
+            <div class="aud-box" data-target-kind="behaviors">
+              <div class="aud-box-head"><b>行为</b><span class="muted" id="cc_behavior_count">0 个</span></div>
+              <div class="aud-chips" id="cc_behavior_chips"></div>
+              <div class="aud-manual">
+                <input id="cc_behavior_q" placeholder="关键词，如 travelers">
+                <button type="button" class="btn ghost tiny" id="cc_behavior_search_btn">搜索</button>
+              </div>
+              <div class="aud-search-wrap" id="cc_behavior_picker_wrap" hidden>
+                <div class="aud-picker" id="cc_behavior_picker"></div>
+              </div>
+              <div class="aud-manual">
+                <input id="cc_behavior_manual" placeholder="手动输入行为 ID" inputmode="numeric" autocomplete="off">
+                <button type="button" class="btn ghost tiny" data-target-manual="behaviors">添加 ID</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="field adv-field" style="margin-top:14px">
+            <label for="cc_advantage_audience">受众扩量（Advantage+ audience）</label>
+            <select id="cc_advantage_audience">
+              <option value="">跟随 Meta 默认</option>
+              <option value="on">开启（允许向更广人群探索）</option>
+              <option value="off">关闭（严格按所选受众投放）</option>
+            </select>
+            <div class="field-help">对应 targeting_automation.advantage_audience（开启=1 / 关闭=0）；使用人群包时建议关闭或跟随默认</div>
+          </div>
+        </div>
+
+        <!-- 广告内容 -->
+        <div data-create-meta class="panel">
+          <div class="panel-head"><h2>广告内容</h2></div>
+          <div class="res-ref-row">
+            <span class="res-ref-lbl">来源：选择已有</span>
+            <select class="select-sm res-ref-sel" id="ccResCopyPack" data-res-kind="copy_pack" aria-label="引用文案包"><option value="">文案包：不使用</option></select>
+            <select class="select-sm res-ref-sel" id="ccResCopy" data-res-kind="copy" aria-label="引用文案"><option value="">文案：不使用</option></select>
+            <select class="select-sm res-ref-sel" id="ccResLanding" data-res-kind="landing" aria-label="引用目标页面"><option value="">目标页面：不使用</option></select>
+            <span class="muted res-ref-note" data-res-note></span>
+          </div>
+          <div id="cc_creatives" class="creative-list"></div>
+          <button class="btn dashed add-creative-btn" type="button" id="cc_add_creative">+ 添加广告</button>
+        </div>
+
+        <!-- 提交区（原程序：立即创建 + 默认开启 / 系列条数 / 添加广告主 / 广告组预算共享） -->
+        <div data-create-meta class="panel submit-panel">
+          <button class="btn primary block" type="button" id="cc_submit">立即创建</button>
+          <div class="form-ready" id="ccReady">
+            <div class="form-ready-head"><span>必填项</span><b id="ccReadyCount">—</b></div>
+            <div class="form-ready-bar"><i id="ccReadyBar"></i></div>
+            <div class="form-ready-miss" id="ccReadyMiss"></div>
+          </div>
+          <div class="submit-options">
+            <label class="chk"><input type="checkbox" id="cc_default_enabled"> 默认开启</label>
+            <label class="inline-num">系列条数：<input id="cc_series_count" type="number" min="1" value="1"></label>
+            <label class="chk"><input type="checkbox" id="cc_add_advertiser"> 添加广告主</label>
+            <label class="inline-num">广告主ID：<input id="cc_advertiser_id" placeholder="留空使用默认" disabled autocomplete="off"></label>
+            <label class="chk" id="wrap_budget_sharing" hidden><input type="checkbox" id="cc_budget_sharing" checked> 广告组预算共享</label>
+          </div>
+          <div class="submit-extra">
+            <label class="chk"><input type="checkbox" id="cc_live"> 真实执行（安全开关，原程序无）</label>
+            <span class="muted" id="cc_hint">默认干跑：只生成计划与台账，不访问任何服务</span>
+          </div>
+          <span class="msg" id="cc_msg" hidden></span>
+        </div>
+
+        <div class="panel create-pending" id="createPending" hidden></div>
+      </section>
+
+      <!-- ===== 任务（按原程序任务列表） ===== -->
+      <section class="view" id="view-jobs">
+        <div class="page-head">
+          <h1>任务列表</h1>
+          <button class="btn" type="button" id="jobsClearBtn">清空</button>
+        </div>
+        <div class="stat-strip" id="jobsStats" hidden></div>
+        <div class="table-wrap tasks-wrap">
+          <table class="jobs-table">
+            <thead><tr>
+              <th style="width:170px">创建时间</th>
+              <th style="width:200px">系列名称</th>
+              <th style="width:110px">状态</th>
+              <th style="width:150px">进度</th>
+              <th style="width:140px">成功/失败/总数</th>
+              <th style="width:170px">完成时间</th>
+            </tr></thead>
+            <tbody id="jobsBody"><tr><td colspan="6" class="muted">暂无数据</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===== 我的（OVERDRIVE 工作台：资料 / 用量 / 渠道速览 / 工作台工具） ===== -->
+      <section class="view" id="view-me">
+        <div class="me-page">
+          <div class="me-left">
+            <div class="avatar-wrap">
+              <div class="avatar-circle">
+                <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+              </div>
+              <h3>我的资料</h3>
+              <p class="me-note">私有部署 · 多用户角色登录，凭据与数据只保存在你的服务器</p>
+              <div class="me-hero-pills" id="meHeroPills"></div>
+            </div>
+
+            <div class="me-section">
+              <div class="me-section-title">实例信息</div>
+              <div class="me-row"><span class="me-label">运行模式</span><span class="me-value" id="meMode">干跑默认</span></div>
+              <div class="me-row"><span class="me-label">版本号</span><span class="me-value" id="meVersion">—</span></div>
+              <div class="me-row"><span class="me-label">数据目录</span><span class="me-value me-ellipsis" id="meDataDir" title="">—</span></div>
+              <div class="me-row"><span class="me-label">凭据保险库</span><span class="me-value" id="meVault">—</span></div>
+            </div>
+
+            <div class="me-section">
+              <div class="me-section-title">数据统计</div>
+              <div class="me-row"><span class="me-label">投放任务</span><span class="me-value" id="meJobs">—</span></div>
+              <div class="me-row"><span class="me-label">运行台账</span><span class="me-value" id="meLedgers">—</span></div>
+              <div class="me-row"><span class="me-label">素材库</span><span class="me-value" id="meAssets">—</span></div>
+              <div class="me-row"><span class="me-label">报表数据</span><span class="me-value" id="meInsights">—</span></div>
+              <div class="me-row"><span class="me-label">巡检规则</span><span class="me-value" id="meRules">—</span></div>
+            </div>
+
+            <div class="me-section">
+              <div class="me-section-title">外观主题</div>
+              <div class="me-row me-row-theme">
+                <span class="me-label">界面外观</span>
+                <div class="me-theme-seg" role="group" aria-label="界面外观">
+                  <button type="button" data-theme-opt="auto" title="跟随系统"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg><span>自动</span></button>
+                  <button type="button" data-theme-opt="light" title="浅色模式"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.6v2.1M12 19.3v2.1M4.7 4.7l1.5 1.5M17.8 17.8l1.5 1.5M2.6 12h2.1M19.3 12h2.1M4.7 19.3l1.5-1.5M17.8 6.2l1.5-1.5"/></svg><span>浅色</span></button>
+                  <button type="button" data-theme-opt="dark" title="深色模式"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 14.4A8.6 8.6 0 0 1 9.6 3.4a7.1 7.1 0 1 0 11 11z"/></svg><span>深色</span></button>
+                </div>
+              </div>
+            </div>
+
+            <div class="me-actions">
+              <button class="btn ghost" type="button" id="mePlatformsBtn">渠道接入</button>
+              <button class="btn" type="button" id="meSettingsBtn">系统设置</button>
+            </div>
+          </div>
+
+          <div class="me-right">
+            <div class="panel me-platforms">
+              <div class="panel-head">
+                <div class="me-plat-heading">
+                  <h2>投放渠道</h2>
+                  <span class="muted" id="mePlatSummary">正在读取渠道状态…</span>
+                </div>
+                <button class="btn ghost tiny" type="button" id="mePlatformsBtn2">管理全部渠道 →</button>
+              </div>
+              <div class="me-plat-grid" id="mePlatGrid"></div>
+              <p class="muted me-plat-note">Meta 已接入并可投放；TikTok、Google Ads、Kwai、Taboola、Outbrain、Microsoft Ads、Apple Search Ads 已预留凭据与格式校验，适配器接入后共用同一套任务、报表与规则。点任意渠道卡片可直接配置。</p>
+            </div>
+
+            <div class="panel me-tools">
+              <div class="panel-head"><h2>工作台工具</h2><span class="muted">原程序之外的进阶能力</span></div>
+              <div class="tool-grid" id="meToolGrid">
+                <button class="tool-card" type="button" data-tool="dashboard"><b>看板</b><span>账户广告与全站数据汇总</span></button>
+                <button class="tool-card" type="button" data-tool="platforms"><b>渠道接入</b><span>Meta / TikTok / Google Ads 等渠道凭据与状态</span></button>
+                <button class="tool-card" type="button" data-tool="assets"><b>素材库</b><span>上传、MD5 去重与缓存</span></button>
+                <button class="tool-card" type="button" data-tool="reports"><b>报表</b><span>Insights 同步、聚合与 CSV 导出</span></button>
+                <button class="tool-card" type="button" data-tool="rules"><b>规则</b><span>指标巡检、门槛、dry-run 与回滚</span></button>
+                <button class="tool-card" type="button" data-tool="editor"><b>任务编辑</b><span>可视化配置批量任务与保存</span></button>
+                <button class="tool-card" type="button" data-tool="run"><b>预览与运行</b><span>生成计划、干跑或真实执行</span></button>
+                <button class="tool-card" type="button" data-tool="runs"><b>运行记录</b><span>每一步执行的台账明细</span></button>
+                <button class="tool-card" type="button" data-tool="settings"><b>设置</b><span>接口凭据、并发与参数</span></button>
+                <button class="tool-card" type="button" data-tool="overview"><b>概览</b><span>环境与运行状态</span></button>
+                <button class="tool-card" type="button" data-tool="dramas"><b>剧目</b><span>短剧档案、目标 CPA/ROAS 与投放汇总</span></button>
+                <button class="tool-card" type="button" data-tool="templates"><b>模板库</b><span>保存的创建配置，一键载入「创建广告」</span></button>
+              </div>
+            <details class="tpl-panel" id="tplPanel">
+              <summary>模板与批量导入</summary>
+              <div class="panel-head" style="margin-top:12px">
+                <h2>模板与 CSV</h2>
+                <div class="row">
+                  <select id="cc_template_select" class="select-sm"><option value="">选择已有模板…</option></select>
+                  <button class="btn ghost" type="button" id="cc_template_load">载入模板</button>
+                  <button class="btn ghost" type="button" id="cc_template_save">当前配置存为模板</button>
+                  <input id="cc_csv_file" type="file" accept=".csv,text/csv" hidden>
+                  <button class="btn ghost" type="button" id="cc_csv_btn">从 CSV 导入创意</button>
+                  <button class="btn ghost" type="button" id="cc_to_json">把创建表单同步到任务编辑</button>
+                </div>
+              </div>
+              <p class="muted" id="cc_template_hint">模板保存当前表单配置；CSV 表头：type,path,post_id,message,headline,description,link,display_link,call_to_action,url_tags（type 为 image / video / post）</p>
+              <div class="msg" id="cc_template_msg"></div>
+            </details>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 剧目（短剧档案：目标 CPA·ROAS + 投放汇总） ===== -->
+      <section class="view" id="view-dramas">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>新建剧目</h2>
+            <span class="muted">短剧档案：投放的数据主轴；报表/看板按系列名里的 #剧名 标记自动归集</span>
+          </div>
+          <form id="dramaForm" class="form">
+            <div class="field"><label for="dramaName">剧名 <span class="req">*</span></label><input id="dramaName" placeholder="如：霸道总裁" autocomplete="off"></div>
+            <div class="field"><label for="dramaShort">简称 / 标签</label><input id="dramaShort" placeholder="如：BCZ / 东南亚版" autocomplete="off"></div>
+            <div class="field"><label for="dramaPackage">包名 / 应用</label><input id="dramaPackage" placeholder="如：com.example.drama" autocomplete="off"></div>
+            <div class="field"><label for="dramaLanding">主落地页</label><input id="dramaLanding" placeholder="https://..." autocomplete="off"></div>
+            <div class="field"><label for="dramaCpa">目标 CPA</label><input id="dramaCpa" type="number" min="0" step="0.01" placeholder="如 8.5"></div>
+            <div class="field"><label for="dramaRoas">目标 ROAS</label><input id="dramaRoas" type="number" min="0" step="0.01" placeholder="如 1.2"></div>
+            <div class="field"><label for="dramaStatus">状态</label><select id="dramaStatus">
+              <option value="active">投放中</option><option value="paused">已暂停</option><option value="archived">已归档</option>
+            </select></div>
+            <div class="field span-2"><label for="dramaNote">备注</label><input id="dramaNote" placeholder="题材 / 市场 / 版权方，可选"></div>
+          </form>
+          <div class="row between">
+            <span class="msg" id="dramaMsg"></span>
+            <div class="row">
+              <button class="btn ghost" type="button" id="dramaCancelEdit" hidden>取消编辑</button>
+              <button class="btn" type="button" id="dramaSaveBtn">添加剧目</button>
+            </div>
+          </div>
+          <p class="muted" id="dramaMetricNote">剧目投放汇总与报表「项目」维度同口径：系列/广告名称里的 #剧名 标记自动归集；无数据时显示「暂无数据」而非 0。</p>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <h2>剧目列表</h2>
+            <button class="btn ghost tiny" type="button" id="dramaRefreshBtn">刷新</button>
+          </div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>ID</th><th>剧目</th><th>包名 / 落地页</th><th>目标 CPA·ROAS</th><th>花费</th><th>转化</th><th>实际 CPA</th><th>实际 ROAS</th><th>状态</th><th>操作</th></tr></thead>
+            <tbody id="dramaBody"><tr><td colspan="10" class="muted">暂无剧目，先添加一个</td></tr></tbody>
+          </table></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>未建档的项目标记</h2><span class="muted">报表里出现 #标记 但还没有对应剧目；点「建为剧目」把剧名填进上方表单</span></div>
+          <div class="table-wrap"><table>
+            <thead><tr><th># 标记</th><th>花费</th><th>转化</th><th>CPA</th><th>ROAS</th><th></th></tr></thead>
+            <tbody id="dramaUnlinkedBody"><tr><td colspan="6" class="muted">暂无未建档标记</td></tr></tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <!-- ===== 模板库（创建配置复用） ===== -->
+      <section class="view" id="view-templates">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>模板库</h2>
+            <span class="muted">与「任务编辑 / 创建广告」同源：保存的创建配置，一键载入回创建表单</span>
+            <button class="btn ghost tiny" type="button" id="tplLibRefreshBtn">刷新</button>
+          </div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>ID</th><th>模板名称</th><th>配置摘要</th><th>更新时间</th><th>操作</th></tr></thead>
+            <tbody id="tplLibBody"><tr><td colspan="5" class="muted">暂无模板</td></tr></tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <!-- ===== 素材库 ===== -->
+      <section class="view" id="view-assets">
+        <div class="panel">
+          <div class="panel-head"><h2>上传素材</h2><span class="muted">保存到 data/assets 并计算 MD5，创建时可按 MD5 复用上传结果</span></div>
+          <div class="row">
+            <input type="file" id="assetFile" accept="image/*,video/*">
+            <input id="assetLang" class="search" placeholder="语种，如 en / th" style="max-width:150px">
+            <input id="assetTags" class="search" placeholder="剧名 / 钩子编号 / 标签" style="max-width:240px">
+            <button class="btn" type="button" id="assetUploadBtn">上传到素材库</button>
+          </div>
+          <div class="msg" id="assetMsg"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <h2>素材列表</h2>
+            <div class="row assets-head-tools">
+              <label class="res-ref-lbl" for="assetLabelFilter">相似标签</label>
+              <select class="select-sm" id="assetLabelFilter">
+                <option value="">全部</option>
+                <option value="extremely_similar">极端相似</option>
+                <option value="duplicate">重复</option>
+                <option value="crowding">同质化挤压</option>
+                <option value="potential">潜力</option>
+              </select>
+              <button class="btn ghost" id="assetsRefreshBtn" type="button">刷新</button>
+            </div>
+          </div>
+          <p class="muted" id="assetLabelNote">相似标签由相似性启发式推导（供筛选参考，不伪造质量/消耗数据）；素材不足或无法判定时标注「不可用」。</p>
+          <div class="cap-bar" id="assetsCapacity" hidden></div>
+          <div class="batch-bar" id="assetsBatchBar" hidden>
+            <span class="muted" id="assetsBatchCount">已选 0 条</span>
+            <button class="btn ghost tiny danger" type="button" id="assetsBatchDelete" disabled>批量删除</button>
+            <button class="btn ghost tiny" type="button" id="assetsBatchClear" disabled>清空选择</button>
+          </div>
+          <div class="table-wrap"><table>
+            <thead><tr><th style="width:36px"><input type="checkbox" id="assetCheckAll" aria-label="全选素材"></th><th>ID</th><th>文件名</th><th>类型</th><th>大小</th><th>MD5</th><th>语种</th><th>标签</th><th>相似标签</th><th>存储路径</th><th></th></tr></thead>
+            <tbody id="assetsBody"><tr><td colspan="11" class="muted">暂无素材</td></tr></tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <!-- ===== 资源池（复用资源 + 策略组 + 叉乘预览） ===== -->
+      <section class="view" id="view-resources">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>资源池</h2>
+            <div class="row">
+              <select id="resKindSel" class="sel" hidden aria-hidden="true"></select>
+              <button class="btn ghost tiny" id="resRefreshBtn" type="button">刷新</button>
+            </div>
+          </div>
+          <div class="rep-seg res-kind-tabs" id="resKindTabs" role="group" aria-label="资源类型"></div>
+          <p class="muted" id="resKindHint">文案/定向/地域/落地页/监测/深链等可复用资源，创建时按「选择已有」引用。全部存于实例数据库，不访问任何外部服务。</p>
+          <form id="resAddForm" class="res-add-form">
+            <input id="resName" class="inp" placeholder="资源名称，如「东南亚地域包」" />
+            <textarea id="resConfig" class="inp" rows="2" placeholder='配置 JSON，如 {"countries":["TH","VN"]}'></textarea>
+            <button class="btn primary tiny" type="submit">添加资源</button>
+          </form>
+          <div class="table-wrap"><table>
+            <thead><tr><th>ID</th><th>类型</th><th>名称</th><th>配置</th><th></th></tr></thead>
+            <tbody id="resBody"><tr><td colspan="5" class="muted">暂无资源</td></tr></tbody>
+          </table></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>策略组</h2><span class="muted">把六段创建配置存成可复用模板</span></div>
+          <form id="stratAddForm" class="res-add-form">
+            <input id="stratName" class="inp" placeholder="策略组名称" />
+            <textarea id="stratConfig" class="inp" rows="2" placeholder='配置 JSON（创建表单对象）'></textarea>
+            <button class="btn primary tiny" type="submit">保存策略组</button>
+          </form>
+          <div class="table-wrap"><table>
+            <thead><tr><th>ID</th><th>名称</th><th>更新时间</th><th></th></tr></thead>
+            <tbody id="stratBody"><tr><td colspan="4" class="muted">暂无策略组</td></tr></tbody>
+          </table></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>叉乘预览（只预览，不建广告）</h2></div>
+          <p class="muted" id="crossNote">账户 × 地域包 × 定向 × 创意 × 文案，按拆分上限计算预计系列/广告组/广告数。缺失维度会显示「权限缺失 / 暂无数据」，不当作 0。</p>
+          <div class="res-add-form">
+            <input id="crossAccounts" class="inp" placeholder="账户 ID，逗号分隔" />
+            <input id="crossCreatives" class="inp" placeholder="创意 ID/名称，逗号分隔" />
+            <input id="crossNaming" class="inp" value="<日期>_<时分秒>_<动态标号>" placeholder="命名模板" />
+            <label class="chk-chip"><input type="checkbox" id="crossUseRes" checked><span>引用上面的地域/定向/文案包资源</span></label>
+            <button class="btn ghost tiny" id="crossPreviewBtn" type="button">生成预览</button>
+          </div>
+          <div id="crossResult" class="cross-result muted">尚未生成预览</div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>数量额度（提交前硬校验）</h2><span class="muted" id="quotaPeriod"></span></div>
+          <form id="quotaForm" class="res-add-form">
+            <input id="quotaMonthly" class="inp" type="number" min="0" placeholder="企业月度上限" />
+            <input id="quotaPersonal" class="inp" type="number" min="0" placeholder="个人默认额度" />
+            <input id="quotaWhitelist" class="inp" placeholder='白名单 JSON，如 {"alice":200}' />
+            <button class="btn primary tiny" type="submit">保存额度</button>
+          </form>
+          <div id="quotaResult" class="muted"></div>
+        </div>
+      </section>
+
+      <!-- ===== 用户与权限（多用户 RBAC） ===== -->
+      <!-- ===== 平台后台（平台方：运营看板 / 客户管理 / 团队管理） ===== -->
+      <section class="view" id="view-platform">
+        <div class="dash-hero pl-hero">
+          <div class="dash-hero-main">
+            <span class="dash-hero-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13a8 8 0 0 1 16 0"/><path d="M12 13l3.2-3.2"/><path d="M4 17h16M6.5 20h11"/></svg>
+            </span>
+            <div class="dash-hero-text">
+              <h2 id="plHello">平台后台</h2>
+              <p id="plSub">管理后台 · 客户开通 / 用户与权限授权 / 团队管理 / 系统设置 / 查看客户数据（不提供广告投放；投广告请自建客户账号登录）</p>
+            </div>
+          </div>
+          <div class="dash-hero-controls">
+            <button class="btn ghost" type="button" id="plRefreshBtn">刷新</button>
+            <button class="btn ghost" type="button" id="plLogoutBtn">退出登录</button>
+          </div>
+        </div>
+        <div class="pl-mtab-bar" id="plMobileTabs" role="tablist" aria-label="平台后台模块">
+          <button type="button" class="pl-mtab" data-pl-tab="dash">运营看板</button>
+          <button type="button" class="pl-mtab" data-pl-tab="tenants">客户管理</button>
+          <button type="button" class="pl-mtab" data-pl-tab="users">用户管理</button>
+          <button type="button" class="pl-mtab" data-pl-tab="audit">审计日志</button>
+          <button type="button" class="pl-mtab" data-pl-tab="staff" data-pl-super="1">团队管理</button>
+          <button type="button" class="pl-mtab" data-pl-tab="settings" data-pl-super="1">系统设置</button>
+        </div>
+        <p class="muted pl-hero-note" id="plHeroNote"></p>
+
+        <!-- 运营看板 -->
+        <div class="pl-pane" id="plPaneDash">
+          <div class="panel pl-toolbar">
+            <div class="row pl-row-wrap">
+              <span class="rep-ctl-label">数据范围</span>
+              <div class="rep-seg" id="plDaysSeg" role="group" aria-label="日期范围">
+                <button type="button" data-pl-days="7">近 7 天</button>
+                <button type="button" data-pl-days="14">近 14 天</button>
+                <button type="button" data-pl-days="30" class="active">近 30 天</button>
+                <button type="button" data-pl-days="0">全部</button>
+              </div>
+              <span class="muted" id="plRangeNote"></span>
+              <span class="env-pill" id="plScopePill">平台口径 · 全部客户</span>
+            </div>
+          </div>
+          <div class="dash-kpis dash-kpis-4" id="plKpis"></div>
+          <div class="dash-grid dash-grid-main">
+            <div class="panel">
+              <div class="panel-head"><h2>客户消耗排名</h2><span class="muted" id="plRankSub">按消耗从高到低 · Top 12</span></div>
+              <div id="plRanking" class="dash-ranking"></div>
+            </div>
+            <div class="panel">
+              <div class="panel-head"><h2>渠道消耗分布</h2><span class="muted">按投放平台</span></div>
+              <div id="plChannels" class="pl-channels"></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>全平台消耗走势</h2><span class="muted" id="plTrendSub">按日汇总 · 缺失不补 0</span></div>
+            <div id="plTrendChart" class="dash-chart"></div>
+            <p class="muted dash-chart-note" id="plTrendNote"></p>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>客户数据明细</h2><span class="muted" id="plTenantsTableNote"></span></div>
+            <div class="table-wrap"><table>
+              <thead><tr><th>#</th><th>客户</th><th>状态</th><th>开通渠道</th><th>用户</th><th>账户</th><th>消耗</th><th>展示</th><th>点击</th><th>转化</th><th>ROAS</th><th>最近数据</th></tr></thead>
+              <tbody id="plOverviewBody"><tr><td colspan="12" class="muted">加载中…</td></tr></tbody>
+            </table></div>
+            <p class="muted" id="plUnassignedNote"></p>
+          </div>
+        </div>
+
+        <!-- 客户管理 -->
+        <div class="pl-pane" id="plPaneTenants" hidden>
+          <div class="panel">
+            <div class="panel-head">
+              <h2>客户（租户）</h2>
+              <div class="row pl-row-wrap">
+                <span class="muted">点击「用户」管理客户账号、查看/重置密码；点击「编辑」调整开通渠道与高级策略</span>
+                <button class="btn primary" type="button" id="plNewTenantBtn">＋ 新建客户</button>
+              </div>
+            </div>
+            <div class="table-wrap"><table class="pl-tenant-table">
+              <thead><tr><th>ID</th><th>客户</th><th>状态</th><th>方案</th><th>已开通渠道</th><th>高级策略</th><th>用户 / 上限</th><th>消耗</th><th>到期</th><th>操作</th></tr></thead>
+              <tbody id="plTenantBody"><tr><td colspan="10" class="muted">加载中…</td></tr></tbody>
+            </table></div>
+          </div>
+        </div>
+
+        <!-- 用户管理（跨客户全部客户用户） -->
+        <div class="pl-pane" id="plPaneUsers" hidden>
+          <div class="panel">
+            <div class="panel-head">
+              <h2>客户用户管理</h2>
+              <div class="row pl-row-wrap">
+                <span class="muted">跨客户管理全部客户账号：重置密码、启停、删除；超级管理员可查看真实密码（写入审计）</span>
+                <button class="btn ghost tiny" type="button" id="plAllUsersRefresh">刷新</button>
+              </div>
+            </div>
+            <div class="row pl-row-wrap pl-toolbar-inline">
+              <input id="plAllUsersSearch" class="inp pl-search" placeholder="搜索用户名 / 显示名 / 客户名称" autocomplete="off" />
+              <select id="plAllUsersTenant" class="sel" aria-label="按客户筛选"><option value="">全部客户</option></select>
+              <select id="plAllUsersRole" class="sel" aria-label="按角色筛选"><option value="">全部角色</option></select>
+              <span class="muted" id="plAllUsersNote"></span>
+            </div>
+            <form id="plAllUsersAddForm" class="res-add-form pl-inline-form">
+              <select id="plAllUserTenant" class="sel" aria-label="归属客户"></select>
+              <input id="plAllUserUsername" class="inp" placeholder="用户名" autocomplete="off" />
+              <input id="plAllUserDisplay" class="inp" placeholder="显示名（可选）" autocomplete="off" />
+              <input id="plAllUserPassword" class="inp" type="password" placeholder="初始密码（至少 6 位）" autocomplete="new-password" />
+              <select id="plAllUserRole" class="sel" aria-label="角色"></select>
+              <button class="btn primary tiny" type="submit">添加用户</button>
+            </form>
+            <div class="table-wrap"><table class="pl-users-table">
+              <thead><tr><th>ID</th><th>客户</th><th>用户名</th><th>显示名</th><th>角色</th><th>可见范围</th><th>状态</th><th>密码</th><th>操作</th></tr></thead>
+              <tbody id="plAllUsersBody"><tr><td colspan="9" class="muted">加载中…</td></tr></tbody>
+            </table></div>
+          </div>
+        </div>
+
+        <!-- 审计日志 -->
+        <div class="pl-pane" id="plPaneAudit" hidden>
+          <div class="panel pl-audit-panel">
+            <div class="panel-head">
+              <h2>审计日志</h2>
+              <div class="row pl-row-wrap">
+                <span class="muted">客户开通与授权、用户与密码操作、渠道凭据与实例配置变更等敏感动作留痕（不记录密码明文）</span>
+                <button class="btn ghost tiny" type="button" id="plAuditRefresh">刷新</button>
+              </div>
+            </div>
+
+            <!-- 客户账号选择菜单：选定客户后查看该客户及其全部子用户的操作 -->
+            <div class="pl-audit-scope" id="plAuditScope">
+              <div class="pl-audit-scope-pick">
+                <span class="pl-audit-scope-ico" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 21V8.5L12 4l8.5 4.5V21"/><path d="M9 21v-6h6v6M9.5 10.5h.01M14.5 10.5h.01"/></svg>
+                </span>
+                <label class="pl-audit-scope-field">
+                  <span>客户账号</span>
+                  <select id="plAuditTenant" class="sel pl-audit-tenant-sel" aria-label="选择客户账号"><option value="">全部客户</option></select>
+                </label>
+              </div>
+              <div class="pl-audit-scope-meta" id="plAuditTenantMeta"></div>
+            </div>
+            <div class="pl-audit-actors" id="plAuditActors" hidden></div>
+
+            <div class="row pl-row-wrap pl-toolbar-inline">
+              <input id="plAuditSearch" class="inp pl-search" placeholder="搜索操作人 / 动作 / 对象 / 详情" autocomplete="off" />
+              <select id="plAuditAction" class="sel" aria-label="按动作筛选"><option value="">全部动作</option></select>
+              <select id="plAuditLimit" class="sel" aria-label="显示条数">
+                <option value="100">最近 100 条</option>
+                <option value="300" selected>最近 300 条</option>
+                <option value="1000">最近 1000 条</option>
+              </select>
+              <span class="muted" id="plAuditNote"></span>
+            </div>
+            <div class="pl-audit-stats" id="plAuditStats"></div>
+            <div class="table-wrap"><table class="pl-audit-table">
+              <thead><tr><th>#</th><th>时间</th><th>所属客户</th><th>操作人</th><th>动作</th><th>对象</th><th>做了什么</th></tr></thead>
+              <tbody id="plAuditBody"><tr><td colspan="7" class="muted">加载中…</td></tr></tbody>
+            </table></div>
+          </div>
+        </div>
+
+        <!-- 团队管理 -->
+        <div class="pl-pane" id="plPaneStaff" hidden>
+          <div class="panel">
+            <div class="panel-head">
+              <h2>平台团队账号</h2>
+              <span class="muted">平台运营可创建客户 / 开通权限 / 重置密码 / 看数据；仅超级管理员可查看密码与管理团队</span>
+            </div>
+            <form id="plStaffForm" class="res-add-form pl-inline-form">
+              <input id="plStaffUsername" class="inp" placeholder="用户名" autocomplete="off" />
+              <input id="plStaffDisplay" class="inp" placeholder="显示名（可选）" autocomplete="off" />
+              <input id="plStaffPassword" class="inp" type="password" placeholder="初始密码（至少 6 位）" autocomplete="new-password" />
+              <select id="plStaffRole" class="sel"></select>
+              <button class="btn primary tiny" type="submit">添加成员</button>
+            </form>
+            <div class="table-wrap"><table>
+              <thead><tr><th>ID</th><th>用户名</th><th>显示名</th><th>平台角色</th><th>状态</th><th>密码</th><th>操作</th></tr></thead>
+              <tbody id="plStaffBody"><tr><td colspan="7" class="muted">加载中…</td></tr></tbody>
+            </table></div>
+          </div>
+        </div>
+
+        <!-- 系统设置（仅超级管理员）：平台运营概况 + 新客户默认配置 + 超管账号安全 -->
+        <div class="pl-pane" id="plPaneSettings" hidden>
+          <div class="panel">
+            <div class="panel-head"><h2>平台信息</h2><span class="muted">平台运营概况（只读）</span></div>
+            <div class="pl-sys-grid" id="plSysInfo"><div class="muted">加载中…</div></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <h2>新客户默认配置</h2>
+              <span class="muted">「客户管理 → 新建客户」弹层自动带入，保存前仍可逐项调整</span>
+            </div>
+            <p class="muted">维护平台运营与超管自己新建客户时的默认套餐、默认开通渠道与高级策略、默认额度与有效期；平台运营可以在新建客户时临时修改任意默认项。</p>
+            <div class="pl-form-grid">
+              <label class="pl-field"><span>默认套餐</span><select id="plDefPlan" class="sel"></select></label>
+              <label class="pl-field"><span>默认有效期（天，0 = 长期）</span><input id="plDefExpireDays" class="inp" type="number" min="0" max="3650" step="1" /></label>
+              <label class="pl-field"><span>默认用户数上限（0 = 不限）</span><input id="plDefMaxUsers" class="inp" type="number" min="0" step="1" /></label>
+              <label class="pl-field"><span>默认投放账户上限（0 = 不限）</span><input id="plDefMaxAccounts" class="inp" type="number" min="0" step="1" /></label>
+            </div>
+            <div class="pl-sub-head">默认开通渠道 <span class="muted" id="plDefChanCount"></span>
+              <span class="pl-mini-actions">
+                <button type="button" class="btn ghost tiny" data-pl-def-chan-all="1">全选</button>
+                <button type="button" class="btn ghost tiny" data-pl-def-chan-all="none">清空</button>
+              </span>
+            </div>
+            <div class="pl-check-grid iam-check-grid" id="plDefChannels"></div>
+            <div class="pl-sub-head">默认高级策略 <span class="muted" id="plDefStratCount"></span>
+              <span class="pl-mini-actions">
+                <button type="button" class="btn ghost tiny" data-pl-def-strat-all="1">全选</button>
+                <button type="button" class="btn ghost tiny" data-pl-def-strat-all="none">清空</button>
+              </span>
+            </div>
+            <div class="pl-check-grid pl-check-grid-2 iam-check-grid" id="plDefStrategies"></div>
+            <div class="row between pl-settings-foot">
+              <span class="msg" id="plDefMsg"></span>
+              <div class="row">
+                <button class="btn ghost" type="button" id="plDefReset">恢复默认</button>
+                <button class="btn primary" type="button" id="plDefSave">保存默认配置</button>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h2>我的账号安全</h2><span class="muted">超级管理员账号 · 修改登录密码</span></div>
+            <form id="plPwdForm">
+              <div class="pl-form-grid">
+                <label class="pl-field"><span>当前账号</span><input id="plPwdAccount" class="inp" disabled /></label>
+                <label class="pl-field"><span>当前密码</span><input id="plPwdOld" class="inp" type="password" autocomplete="current-password" placeholder="请输入当前密码" /></label>
+                <label class="pl-field"><span>新密码（至少 6 位）</span><input id="plPwdNew" class="inp" type="password" autocomplete="new-password" placeholder="新密码" /></label>
+                <label class="pl-field"><span>确认新密码</span><input id="plPwdConfirm" class="inp" type="password" autocomplete="new-password" placeholder="再次输入新密码" /></label>
+              </div>
+              <p class="muted iam-scope-tip">修改后当前登录保持有效，该账号的其他登录会话会被强制退出；密码变更写入审计日志。</p>
+              <div class="row between pl-settings-foot">
+                <span class="msg" id="plPwdMsg"></span>
+                <button class="btn primary" type="submit">修改密码</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- 平台后台：客户新建/编辑弹层 -->
+      <div class="pl-modal" id="plTenantModal" hidden>
+        <div class="pl-modal-card">
+          <div class="pl-modal-head"><h3 id="plTenantModalTitle">新建客户</h3><button class="pl-x" type="button" data-pl-close="plTenantModal" aria-label="关闭">×</button></div>
+          <div class="pl-modal-body">
+            <input type="hidden" id="plTenantId" />
+            <div class="pl-form-grid">
+              <label class="pl-field"><span>客户名称 *</span><input id="plTenantName" class="inp" placeholder="例如：XX短剧出海" /></label>
+              <label class="pl-field"><span>客户编码</span><input id="plTenantCode" class="inp" placeholder="自动生成（可留空）" /></label>
+              <label class="pl-field"><span>联系人</span><input id="plTenantContact" class="inp" placeholder="联系人 / 对接人（可选）" /></label>
+              <label class="pl-field"><span>到期日</span><input id="plTenantExpires" class="inp" type="date" /></label>
+              <label class="pl-field pl-field-full"><span>备注</span><input id="plTenantNote" class="inp" placeholder="备注（可选）" /></label>
+            </div>
+            <div class="pl-sub-head">套餐快捷填充</div>
+            <div class="pl-plan-grid" id="plPlanGrid"></div>
+            <div class="pl-sub-head">开通渠道 <span class="muted" id="plChanCount"></span>
+              <span class="pl-mini-actions">
+                <button type="button" class="btn ghost tiny" data-pl-chan-all="1">全选</button>
+                <button type="button" class="btn ghost tiny" data-pl-chan-all="meta">仅 Meta</button>
+                <button type="button" class="btn ghost tiny" data-pl-chan-all="none">清空</button>
+              </span>
+            </div>
+            <div class="pl-check-grid" id="plChannelChecks"></div>
+            <div class="pl-sub-head">高级投放策略 <span class="muted" id="plStratCount"></span>
+              <span class="pl-mini-actions">
+                <button type="button" class="btn ghost tiny" data-pl-strat-all="1">全选</button>
+                <button type="button" class="btn ghost tiny" data-pl-strat-all="none">清空</button>
+              </span>
+            </div>
+            <div class="pl-check-grid pl-check-grid-2" id="plStrategyChecks"></div>
+            <div class="pl-sub-head">额度上限（0 = 不限）</div>
+            <div class="pl-form-grid">
+              <label class="pl-field"><span>用户数上限</span><input id="plTenantMaxUsers" class="inp" type="number" min="0" step="1" value="0" /></label>
+              <label class="pl-field"><span>投放账户数上限</span><input id="plTenantMaxAccounts" class="inp" type="number" min="0" step="1" value="0" /></label>
+            </div>
+          </div>
+          <div class="pl-modal-foot">
+            <button class="btn ghost" type="button" data-pl-close="plTenantModal">取消</button>
+            <button class="btn primary" type="button" id="plTenantSaveBtn">保存客户</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 平台后台：客户用户与密码弹层 -->
+      <div class="pl-modal" id="plUsersModal" hidden>
+        <div class="pl-modal-card pl-modal-wide">
+          <div class="pl-modal-head"><h3 id="plUsersTitle">客户用户</h3><button class="pl-x" type="button" data-pl-close="plUsersModal" aria-label="关闭">×</button></div>
+          <div class="pl-modal-body">
+            <div class="pl-users-meta" id="plUsersMeta"></div>
+            <form id="plUserForm" class="res-add-form pl-inline-form">
+              <input id="plUserUsername" class="inp" placeholder="用户名" autocomplete="off" />
+              <input id="plUserDisplay" class="inp" placeholder="显示名（可选）" autocomplete="off" />
+              <input id="plUserPassword" class="inp" type="password" placeholder="初始密码（至少 6 位）" autocomplete="new-password" />
+              <select id="plUserRole" class="sel"></select>
+              <button class="btn primary tiny" type="submit">添加用户</button>
+            </form>
+            <div class="table-wrap"><table>
+              <thead><tr><th>ID</th><th>用户名</th><th>显示名</th><th>角色</th><th>状态</th><th>密码</th><th>操作</th></tr></thead>
+              <tbody id="plUsersBody"><tr><td colspan="7" class="muted">加载中…</td></tr></tbody>
+            </table></div>
+            <div class="pl-sub-head">客户投放账户归属</div>
+            <div id="plTenantAccounts" class="pl-accounts"></div>
+          </div>
+          <div class="pl-modal-foot"><button class="btn ghost" type="button" data-pl-close="plUsersModal">关闭</button></div>
+        </div>
+      </div>
+
+      <!-- 手动设置新密码弹层（重置密码统一入口，不自动生成随机密码） -->
+      <div class="pl-modal" id="resetPwdModal" hidden>
+        <div class="pl-modal-card pl-modal-sm">
+          <div class="pl-modal-head">
+            <h3 id="resetPwdTitle">重置密码</h3>
+            <button class="pl-x" type="button" data-reset-pwd-close aria-label="关闭">×</button>
+          </div>
+          <div class="pl-modal-body">
+            <div class="pl-reset-subject" id="resetPwdSubject"></div>
+            <form id="resetPwdForm" class="pl-reset-form" autocomplete="off">
+              <label class="pl-field"><span>新密码 *</span>
+                <input id="resetPwdNew" class="inp" type="password" placeholder="手动设置新密码（至少 6 位）" autocomplete="new-password" />
+              </label>
+              <label class="pl-field"><span>确认新密码 *</span>
+                <input id="resetPwdConfirm" class="inp" type="password" placeholder="再次输入新密码" autocomplete="new-password" />
+              </label>
+              <p class="msg" id="resetPwdMsg"></p>
+            </form>
+            <p class="muted pl-reset-tip" id="resetPwdHint"></p>
+          </div>
+          <div class="pl-modal-foot">
+            <button class="btn ghost" type="button" data-reset-pwd-close>取消</button>
+            <button class="btn primary" type="button" id="resetPwdSave">确认重置</button>
+          </div>
+        </div>
+      </div>
+
+      <section class="view" id="view-users">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>用户与权限</h2>
+            <div class="row">
+              <span class="muted" id="iamCurrent">当前身份：—</span>
+              <button class="btn ghost tiny" id="iamLogoutBtn" type="button">退出登录</button>
+            </div>
+          </div>
+          <p class="muted pl-users-hint" id="usersHint"></p>
+          <div class="quota-bar" id="usersQuota" hidden></div>
+          <p class="muted iam-group-note" id="usersGroupNote">同一客户下的所有账号属于同一个用户组，共享本客户的投放账户与数据，与其他客户完全隔离。客户管理员可以创建子用户，并逐个设置子用户的角色与可见渠道 / 高级策略；子用户不能越权，也不能修改自己的权限。</p>
+          <div id="userAddWrap">
+            <div class="iam-section-title">添加子用户</div>
+            <form id="userAddForm" class="res-add-form iam-add-form">
+              <input id="userUsername" class="inp" placeholder="子用户名" autocomplete="off" />
+              <input id="userDisplay" class="inp" placeholder="显示名（可选）" autocomplete="off" />
+              <input id="userPassword" class="inp" type="password" placeholder="密码（至少 6 位）" autocomplete="new-password" />
+              <select id="userRole" class="sel" aria-label="角色"></select>
+              <button class="btn primary tiny" type="submit">添加子用户</button>
+            </form>
+            <div class="iam-scope-box" id="userAddScope">
+              <div class="iam-scope-row">
+                <span class="iam-scope-label">可见渠道 <em>（不超过本客户已开通范围）</em></span>
+                <span class="iam-mini-actions">
+                  <button type="button" class="btn ghost tiny" data-iam-all="ch" data-iam-target="add">全选</button>
+                  <button type="button" class="btn ghost tiny" data-iam-none="ch" data-iam-target="add">清空</button>
+                </span>
+              </div>
+              <div class="pl-check-grid iam-check-grid" id="userAddChannels"></div>
+              <div class="iam-scope-row">
+                <span class="iam-scope-label">可用高级策略</span>
+                <span class="iam-mini-actions">
+                  <button type="button" class="btn ghost tiny" data-iam-all="st" data-iam-target="add">全选</button>
+                  <button type="button" class="btn ghost tiny" data-iam-none="st" data-iam-target="add">清空</button>
+                </span>
+              </div>
+              <div class="pl-check-grid pl-check-grid-2 iam-check-grid" id="userAddStrategies"></div>
+              <p class="muted iam-scope-tip">全部勾选 = 跟随客户当前及以后开通的权限；取消勾选后，该子用户只能看到并操作所选范围内的数据与功能。</p>
+            </div>
+          </div>
+          <div class="batch-bar" id="usersBatchBar" hidden>
+            <span class="muted" id="usersBatchCount">已选 0 条</span>
+            <button class="btn ghost tiny" type="button" id="usersBatchEnable" disabled>批量启用</button>
+            <button class="btn ghost tiny" type="button" id="usersBatchDisable" disabled>批量停用</button>
+            <button class="btn ghost tiny danger" type="button" id="usersBatchDelete" disabled>批量删除</button>
+            <button class="btn ghost tiny" type="button" id="usersBatchClear" disabled>清空选择</button>
+          </div>
+          <div class="table-wrap"><table>
+            <thead><tr><th style="width:36px"><input type="checkbox" id="usersCheckAll" aria-label="全选子用户"></th><th>ID</th><th>用户名</th><th>显示名</th><th>角色</th><th>可见范围</th><th>状态</th><th>操作</th></tr></thead>
+            <tbody id="usersBody"><tr><td colspan="8" class="muted">暂无用户</td></tr></tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <!-- 客户侧：子用户权限设置弹层 -->
+      <div class="pl-modal" id="iamPermModal" hidden>
+        <div class="pl-modal-card">
+          <div class="pl-modal-head"><h3 id="iamPermTitle">子用户权限</h3><button class="pl-x" type="button" data-iam-close="iamPermModal" aria-label="关闭">×</button></div>
+          <div class="pl-modal-body">
+            <input type="hidden" id="iamPermUserId" />
+            <div class="pl-form-grid">
+              <label class="pl-field"><span>角色</span><select id="iamPermRole" class="sel"></select></label>
+              <label class="pl-field"><span>新密码（可选，留空不改）</span><input id="iamPermPassword" class="inp" type="password" placeholder="至少 6 位" autocomplete="new-password" /></label>
+            </div>
+            <div class="pl-sub-head">可见渠道 <span class="muted" id="iamPermChCount"></span>
+              <span class="pl-mini-actions">
+                <button type="button" class="btn ghost tiny" data-iam-all="ch" data-iam-target="perm">全选</button>
+                <button type="button" class="btn ghost tiny" data-iam-none="ch" data-iam-target="perm">清空</button>
+              </span>
+            </div>
+            <div class="pl-check-grid iam-check-grid" id="iamPermChannels"></div>
+            <div class="pl-sub-head">可用高级策略 <span class="muted" id="iamPermStCount"></span>
+              <span class="pl-mini-actions">
+                <button type="button" class="btn ghost tiny" data-iam-all="st" data-iam-target="perm">全选</button>
+                <button type="button" class="btn ghost tiny" data-iam-none="st" data-iam-target="perm">清空</button>
+              </span>
+            </div>
+            <div class="pl-check-grid pl-check-grid-2 iam-check-grid" id="iamPermStrategies"></div>
+            <p class="muted iam-scope-tip">只能在本客户已开通的渠道与策略范围内勾选；全部勾选 = 跟随客户当前及以后开通的权限。</p>
+          </div>
+          <div class="pl-modal-foot">
+            <button class="btn ghost" type="button" data-iam-close="iamPermModal">取消</button>
+            <button class="btn primary" type="button" id="iamPermSave">保存权限</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== 报表（可视化数据分析） ===== -->
+      <section class="view" id="view-reports">
+        <div class="panel rep-toolbar">
+          <div class="rep-tool-row">
+            <div class="rep-ctl rep-ctl-range">
+              <span class="rep-ctl-label">日期范围</span>
+              <div class="rep-seg" id="repPresetGroup" role="group" aria-label="日期快捷范围">
+                <button type="button" data-rep-preset="7">近 7 天</button>
+                <button type="button" data-rep-preset="14">近 14 天</button>
+                <button type="button" data-rep-preset="30">近 30 天</button>
+                <button type="button" data-rep-preset="all">全部</button>
+              </div>
+              <div class="rep-dates">
+                <input type="date" id="repSince" class="search" aria-label="开始日期">
+                <span class="muted">~</span>
+                <input type="date" id="repUntil" class="search" aria-label="结束日期">
+              </div>
+            </div>
+            <div class="rep-ctl">
+              <span class="rep-ctl-label">统计维度</span>
+              <div class="rep-seg" id="repGroupSeg" role="group" aria-label="统计维度">
+                <button type="button" data-rep-group="date">按日期</button>
+                <button type="button" data-rep-group="campaign">按广告系列</button>
+                <button type="button" data-rep-group="account">按账户</button>
+                <button type="button" data-rep-group="project" title="按广告名称里的 #项目 标记聚合；未标注归入 (未标注)">按项目</button>
+                <button type="button" data-rep-group="optimizer" title="按广告名称里的 @优化师 标记聚合；未标注归入 (未标注)">按优化师</button>
+                <button type="button" data-rep-group="department" title="按广告名称里的 $部门 标记聚合；未标注归入 (未标注)">按部门</button>
+              </div>
+            </div>
+          </div>
+          <div class="rep-tool-row">
+            <div class="rep-ctl">
+              <label class="rep-ctl-label" for="repPlatform">投放渠道</label>
+              <select id="repPlatform" class="select-sm rep-select"><option value="">全部渠道</option></select>
+            </div>
+            <div class="rep-ctl">
+              <label class="rep-ctl-label" for="repAccount">广告账户</label>
+              <select id="repAccount" class="select-sm rep-select"><option value="">全部账户</option></select>
+            </div>
+            <div class="rep-ctl">
+              <label class="rep-ctl-label" for="repCampaignSelect">广告系列</label>
+              <select id="repCampaignSelect" class="select-sm rep-select"><option value="">全部系列</option></select>
+            </div>
+            <div class="rep-ctl rep-ctl-grow">
+              <label class="rep-ctl-label" for="repSearch">搜索</label>
+              <input id="repSearch" class="search rep-search" placeholder="输入系列 / 账户名称筛选表格与图表" autocomplete="off">
+            </div>
+            <div class="rep-ctl rep-ctl-actions">
+              <button class="btn ghost" type="button" id="repRefreshBtn">刷新</button>
+              <button class="btn ghost" type="button" id="repDemoBtn">生成演示数据</button>
+              <a class="btn ghost" id="repExportLink" href="/api/reports/export" target="_blank" rel="noopener">导出 CSV</a>
+            </div>
+          </div>
+          <div class="rep-source">
+            <label class="chk"><input type="checkbox" id="repLive"> 真实连接（live）</label>
+            <button class="btn ghost tiny" type="button" id="repSyncBtn">同步真实数据</button>
+            <span class="msg" id="repMsg"></span>
+            <span class="muted rep-source-note">演示数据仅用于离线体验与规则演练；真实数据通过「同步真实数据」从 Meta Insights 拉取到实例数据库。金额按各账户原币种直接汇总（不换汇）。</span>
+          </div>
+        </div>
+
+        <div class="rep-kpis" id="repKpis"></div>
+        <div class="rep-insights" id="repInsights"></div>
+
+        <div class="panel rep-chart-panel">
+          <div class="panel-head">
+            <div class="rep-chart-heading">
+              <h2 id="repChartTitle">Spend 趋势</h2>
+              <span class="muted" id="repChartSub"></span>
+            </div>
+            <div class="rep-seg rep-kind" id="repKindToggle" role="group" aria-label="图表类型">
+              <button type="button" data-rep-kind="trend">趋势图</button>
+              <button type="button" data-rep-kind="bar">柱状图</button>
+            </div>
+          </div>
+          <div class="rep-metrics" id="repMetrics" role="group" aria-label="图表指标"></div>
+          <div class="rep-chart-wrap" id="repChartWrap">
+            <canvas id="repChart" role="img" aria-label="报表图表"></canvas>
+            <div class="rep-tip" id="repTip" hidden></div>
+          </div>
+          <div class="rep-chart-note muted" id="repChartNote"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>明细报表</h2><span class="muted" id="repCount"></span></div>
+          <div class="table-wrap rep-table-wrap">
+            <table class="rep-table">
+              <thead id="repHead"></thead>
+              <tbody id="repBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel" id="reportSchedulesPanel">
+          <div class="panel-head"><h2>定时报表</h2><span class="muted">按频率自动生成 CSV 快照到服务端 reports/ 并进通知中心；不对外发送</span>
+            <button class="btn ghost tiny" type="button" id="repSchedRefreshBtn">刷新</button>
+          </div>
+          <form id="repSchedForm" class="res-add-form">
+            <input id="repSchedName" class="inp" placeholder="报表名称，如「日报-按日」" aria-label="报表名称" />
+            <select id="repSchedGroup" class="sel" aria-label="分组维度">
+              <option value="date">按日期</option><option value="campaign">按系列</option><option value="account">按账户</option>
+              <option value="project">按项目（#标记）</option><option value="optimizer">按优化师（@标记）</option><option value="department">按部门（$标记）</option>
+            </select>
+            <input id="repSchedDays" class="inp" type="number" min="1" max="90" value="7" aria-label="统计天数" style="max-width:90px" />
+            <select id="repSchedPlatform" class="sel" aria-label="渠道"><option value="">全部渠道</option></select>
+            <select id="repSchedCadence" class="sel" aria-label="生成频率">
+              <option value="30">每 30 分钟</option><option value="60">每小时</option><option value="180">每 3 小时</option>
+              <option value="360">每 6 小时</option><option value="720">每 12 小时</option><option value="1440" selected>每天</option>
+            </select>
+            <button class="btn primary tiny" type="submit">保存定时报表</button>
+          </form>
+          <p class="muted" id="repSchedMsg"></p>
+          <div class="table-wrap"><table>
+            <thead><tr><th>ID</th><th>名称</th><th>分组</th><th>天数</th><th>渠道</th><th>频率</th><th>上次生成</th><th>状态</th><th>操作</th></tr></thead>
+            <tbody id="repSchedBody"><tr><td colspan="9" class="muted">暂无定时报表</td></tr></tbody>
+          </table></div>
+          <div class="sub-title" style="margin-top:10px">最近快照</div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>文件</th><th>生成时间</th><th>大小</th><th>下载</th></tr></thead>
+            <tbody id="repSnapBody"><tr><td colspan="4" class="muted">暂无快照</td></tr></tbody>
+          </table></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>Ad Library 竞品素材（只读）</h2><span class="muted">默认不联网；需显式开启 live</span></div>
+          <div class="form sig-form">
+            <div class="field"><label>搜索关键词</label><input id="libQuery" placeholder="如：short drama / UGC"></div>
+            <div class="field"><label>地区（可空）</label><input id="libCountry" placeholder="US"></div>
+            <div class="field"><label>搜索类型</label><select id="libType">
+              <option value="ALL">全部</option><option value="PAGE">主页</option><option value="AD">广告</option>
+            </select></div>
+            <div class="field"><label>条数</label><input id="libLimit" type="number" min="1" max="50" value="10"></div>
+          </div>
+          <div class="sig-actions">
+            <label class="chk chip"><input type="checkbox" id="libLive"> 真实只读连接（live）</label>
+            <button class="btn" type="button" id="libBtn">搜索广告库</button>
+            <span class="msg" id="libMsg"></span>
+          </div>
+          <p class="muted sig-note">该查询需要 Ad Library API 的独立访问权限。无权限或凭据缺失时提示「权限缺失 / 暂无数据」，不会伪造结果；仅 GET，不修改任何对象。</p>
+          <div id="libResult" class="sig-result" hidden></div>
+        </div>
+      </section>
+
+      <!-- ===== 规则 ===== -->
+      <section class="view" id="view-rules">
+        <div class="panel">
+          <div class="panel-head"><h2>新建规则</h2><span class="muted">基于实例报表数据巡检；默认 dry-run 只生成提议，不调用 Meta</span></div>
+          <div class="form">
+            <div class="field"><label>规则名称</label><input id="ruleName" placeholder="如：高消耗低转化止损"></div>
+            <div class="field"><label>指标</label><select id="ruleMetric">
+              <option value="spend">Spend（消耗）</option><option value="cpa">CPA（单次转化成本）</option>
+              <option value="ctr">CTR（点击率 %）</option><option value="roas">ROAS（广告花费回报）</option>
+              <option value="conversions">Conversions（转化数）</option><option value="impressions">Impressions（展示次数）</option>
+              <option value="clicks">Clicks（点击次数）</option><option value="cpc">CPC（单次点击成本）</option>
+              <option value="revenue">Revenue（收入）</option>
+            </select></div>
+            <div class="field"><label>运算符</label><select id="ruleOp">
+              <option value=">=">≥</option><option value=">">&gt;</option><option value="<=">≤</option><option value="<">&lt;</option><option value="==">=</option>
+            </select></div>
+            <div class="field"><label>阈值</label><input id="ruleValue" type="number" step="0.01" value="100"></div>
+            <div class="field"><label>动作</label><select id="ruleAction">
+              <option value="notify">仅通知（推荐先跑 1–2 周）</option>
+              <option value="pause">暂停（对象）</option><option value="enable">启用（对象）</option>
+              <option value="update_budget">调整预算（固定额）</option>
+              <option value="scale_budget">渐进扩量（百分比）</option>
+            </select></div>
+            <div class="field"><label>动作值（固定预算/百分比）</label><input id="ruleActionValue" type="number" min="0" step="0.01" value="0"></div>
+            <div class="field"><label>时间窗</label><select id="ruleWindow">
+              <option value="latest">最新一天</option><option value="today">今天</option><option value="7d">最近 7 天</option>
+            </select></div>
+            <div class="field"><label>预算硬上限（最小货币单位，可空）</label><input id="ruleCap" type="number" min="0" value="0"></div>
+            <div class="field"><label>最小展示门槛</label><input id="ruleMinImpr" type="number" min="0" value="1000"></div>
+            <div class="field"><label>最小转化门槛（防未回传误关）</label><input id="ruleMinConv" type="number" min="0" step="0.1" value="0"></div>
+            <div class="field"><label>最小对象年龄 / 回传宽限（分钟）</label><input id="ruleMinAge" type="number" min="0" value="0"></div>
+            <div class="field"><label>冷却（分钟）</label><input id="ruleCooldown" type="number" min="0" value="0"></div>
+            <div class="field"><label>每日最大动作数</label><input id="ruleMaxActions" type="number" min="1" value="5"></div>
+            <div class="field"><label>账户（可空，全部）</label><input id="ruleAccount" placeholder="act_1000001"></div>
+          </div>
+          <details class="env-raw rule-advanced">
+            <summary>高级：多条件 AND / 阈值引用 / CBO</summary>
+            <div class="form">
+              <div class="field"><label>第二条件指标（可空）</label><select id="ruleMetric2">
+                <option value="">— 不使用 —</option><option value="conversions">Conversions（转化数）</option>
+                <option value="frequency">Frequency（频次）</option><option value="cpm">CPM</option>
+                <option value="roas">ROAS</option><option value="cpa">CPA</option>
+                <option value="ctr">CTR（%）</option><option value="spend">Spend</option>
+                <option value="age_days">对象创建天数</option>
+              </select></div>
+              <div class="field"><label>第二条件运算符</label><select id="ruleOp2">
+                <option value=">=">≥</option><option value="<=">≤</option><option value=">">&gt;</option><option value="<">&lt;</option><option value="==">=</option>
+              </select></div>
+              <div class="field"><label>第二条件阈值（可填 @target_cpa 等引用）</label><input id="ruleValue2" placeholder="如 3 或 @break_even_cpa"></div>
+              <div class="field"><label>最小频次门槛（疲劳条件）</label><input id="ruleMinFreq" type="number" min="0" step="0.1" value="0"></div>
+              <div class="field"><label>运行星期（0=周一，逗号分隔；空=每天）</label><input id="ruleDays" placeholder="如 0,2,4"></div>
+              <div class="field"><label>开始小时（0-23）</label><input id="ruleStartHour" type="number" min="0" max="23" value="0"></div>
+              <div class="field"><label>结束小时（1-24）</label><input id="ruleEndHour" type="number" min="1" max="24" value="24"></div>
+              <div class="field"><label>排期外行为</label><select id="ruleScheduleMode">
+                <option value="skip">跳过，不巡检</option><option value="notify_only">强制仅通知（不做修改）</option>
+              </select></div>
+            </div>
+            <div class="sub-title" style="margin-top:14px">通知运营（动作=仅通知 / 跳过时生效；全部只生成待审批提案，不外发）</div>
+            <div class="form">
+              <div class="field span-2"><label>通知渠道（仅提案）</label>
+                <div class="chk-chips" id="ruleNotifyChannels">
+                  <label class="chk-chip"><input type="checkbox" data-notify-ch value="console" checked><span>console 控制台</span></label>
+                  <label class="chk-chip"><input type="checkbox" data-notify-ch value="file"><span>file 本地日志文件</span></label>
+                  <label class="chk-chip"><input type="checkbox" data-notify-ch value="webhook"><span>webhook（仅提案，不发送）</span></label>
+                </div>
+              </div>
+              <div class="field"><label for="ruleNotifyCadence">通知频控</label>
+                <select id="ruleNotifyCadence">
+                  <option value="instant">即时</option><option value="30m">30 分钟</option><option value="60m">60 分钟</option>
+                  <option value="3h">3 小时</option><option value="6h">6 小时</option>
+                </select>
+              </div>
+              <div class="field"><label>&nbsp;</label><label class="chk"><input type="checkbox" id="ruleDndEnabled"> 开启免打扰时段</label></div>
+              <div class="field"><label for="ruleDndStart">免打扰开始（0–23 时）</label><input id="ruleDndStart" type="number" min="0" max="23" value="22"></div>
+              <div class="field"><label for="ruleDndEnd">免打扰结束（1–24 时）</label><input id="ruleDndEnd" type="number" min="1" max="24" value="8"></div>
+            </div>
+            <div class="checks"><label class="chk"><input type="checkbox" id="ruleCbo"> 该对象使用 CBO 战役预算（启用成本条件开关会被拦截）</label></div>
+            <p class="muted">Meta 规则：CBO 战役不允许用成本类条件暂停/启用 ad set 或发通知；仅提醒模式可关闭此标记。</p>
+          </details>
+          <div class="checks"><label class="chk"><input type="checkbox" id="ruleDry" checked> dry-run（只记录提议，不执行修改）</label></div>
+          <div class="row between"><span class="msg" id="ruleMsg"></span>
+            <div class="row"><button class="btn ghost" type="button" id="ruleTemplatesBtn">规则模板</button><button class="btn" type="button" id="ruleCreateBtn">创建规则</button></div>
+          </div>
+          <div id="ruleTemplates" class="rule-templates" hidden></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <h2>规则列表</h2>
+            <div class="row">
+              <label class="chk"><input type="checkbox" id="ruleLive"> 真实执行（live）</label>
+              <button class="btn" type="button" id="ruleRunAllBtn">立即巡检</button>
+              <button class="btn ghost" type="button" id="ruleRefreshBtn">刷新</button>
+            </div>
+          </div>
+          <div class="batch-bar" id="rulesBatchBar" hidden>
+            <span class="muted" id="rulesBatchCount">已选 0 条</span>
+            <button class="btn ghost tiny" type="button" id="rulesBatchEnable" disabled>批量启用</button>
+            <button class="btn ghost tiny" type="button" id="rulesBatchDisable" disabled>批量停用</button>
+            <button class="btn ghost tiny danger" type="button" id="rulesBatchDelete" disabled>批量删除</button>
+            <button class="btn ghost tiny" type="button" id="rulesBatchClear" disabled>清空选择</button>
+          </div>
+          <div class="table-wrap"><table>
+            <thead><tr><th style="width:36px"><input type="checkbox" id="rulesCheckAll" aria-label="全选规则"></th><th>ID</th><th>名称</th><th>条件</th><th>动作</th><th>dry-run</th><th>状态</th><th>操作</th></tr></thead>
+            <tbody id="rulesBody"><tr><td colspan="8" class="muted">暂无规则</td></tr></tbody>
+          </table></div>
+          <div class="msg" id="ruleRunMsg"></div>
+          <div id="ruleRunResult" class="rule-result" hidden></div>
+          <details class="env-raw" id="ruleRawWrap" hidden>
+            <summary>查看返回数据明细（排障用）</summary>
+            <div class="raw-tools">
+              <span class="muted">与上方卡片同源的接口返回数据，已整理成表格便于逐项核对；需要原文时可一键复制。</span>
+              <button class="btn ghost tiny" type="button" id="ruleRawCopyBtn">复制原始 JSON</button>
+            </div>
+            <div id="ruleRawDetail" class="raw-detail"></div>
+            <details class="raw-json-toggle" id="ruleRawJsonWrap">
+              <summary>原始 JSON 文本（开发排障）</summary>
+              <pre id="ruleRunRaw" class="code"></pre>
+            </details>
+          </details>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>执行记录</h2><button class="btn ghost" type="button" id="ruleRunsRefresh">刷新</button></div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>#</th><th>时间</th><th>规则</th><th>对象</th><th>指标值</th><th>动作</th><th>结果</th><th>备注</th><th></th></tr></thead>
+            <tbody id="ruleRunsBody"><tr><td colspan="9" class="muted">暂无执行记录</td></tr></tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <!-- ===== 增长：测试 → 扩量工作流 ===== -->
+      <section class="view" id="view-growth">
+        <div class="panel">
+          <div class="panel-head"><h2>ABO 概念测试规划</h2><span class="muted">生成测试结构草稿；按 3×目标 CPA 判读，不达标不下结论</span></div>
+          <p class="muted">一个概念 = 人设 / 场景 / 角度 / 形式至少变一项；只换配色或 CTA 不算新概念（Meta 会把它们归为同一创意）。</p>
+          <div class="form">
+            <div class="field"><label>广告账户</label><input id="growthTestAccount" placeholder="act_1000001"></div>
+            <div class="field"><label>周预算</label><input id="growthTestBudget" type="number" min="1" step="0.01" value="3000"></div>
+            <div class="field"><label>目标 CPA（可空=用投放目标推导）</label><input id="growthTestCpa" type="number" min="0.01" step="0.01" placeholder="如 30"></div>
+            <div class="field"><label>测试预算占比（0.05–0.5）</label><input id="growthTestShare" type="number" min="0.05" max="0.5" step="0.01" value="0.25"></div>
+            <div class="field full"><label>测试概念（每行一个，需真正差异化）</label><textarea id="growthTestConcepts" rows="4" placeholder="UGC-学生考证场景&#10;UGC-宝妈夜间使用场景&#10;图文-价格对比"></textarea></div>
+          </div>
+          <div class="row between"><span class="msg" id="growthTestMsg"></span><button class="btn" type="button" id="growthTestBtn">生成测试计划</button></div>
+          <div id="growthTestResult" class="growth-result" hidden></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>CBO 赢家扩量规划</h2><span class="muted">复制赢家结构 + 复用 post ID + 预算渐进 + 硬上限</span></div>
+          <div class="form">
+            <div class="field"><label>广告账户</label><input id="growthScaleAccount" placeholder="act_1000001"></div>
+            <div class="field"><label>赢家 Ad Set ID</label><input id="growthScaleAdset" placeholder="adset_123"></div>
+            <div class="field"><label>原帖子 ID（继承社交证明）</label><input id="growthScalePost" placeholder="post_987"></div>
+            <div class="field"><label>当前日预算</label><input id="growthScaleCurrent" type="number" min="0.01" step="0.01" value="100"></div>
+            <div class="field"><label>扩量步长 %（建议 20–30）</label><input id="growthScaleStep" type="number" min="1" max="50" step="1" value="20"></div>
+            <div class="field"><label>日预算硬上限（0=不设）</label><input id="growthScaleCap" type="number" min="0" step="0.01" value="150"></div>
+          </div>
+          <div class="row between"><span class="msg" id="growthScaleMsg"></span><button class="btn" type="button" id="growthScaleBtn">生成扩量草稿</button></div>
+          <div id="growthScaleResult" class="growth-result" hidden></div>
+        </div>
+      </section>
+
+      <!-- ===== 信号：CAPI 自检 + 素材疲劳 ===== -->
+      <section class="view" id="view-signals">
+        <div class="panel">
+          <div class="panel-head"><h2>转化信号自检（CAPI）</h2><span class="muted">默认离线清单；只读在线探测需显式开启</span></div>
+          <div class="form sig-form">
+            <div class="field"><label>Dataset / Pixel ID</label><input id="sigDatasetId" placeholder="如 123456789"></div>
+            <div class="field"><label>agent_name（可选，代理商标识）</label><input id="sigAgent" placeholder="留空=统计全部事件"></div>
+          </div>
+          <div class="sig-events" id="sigEvents"></div>
+          <div class="row between">
+            <button class="btn ghost" type="button" id="sigAddEventBtn">+ 添加一个事件</button>
+            <span class="msg" id="sigMsg"></span>
+          </div>
+          <div class="sig-actions">
+            <button class="btn" type="button" id="sigAuditBtn">保存并离线自检</button>
+            <label class="chk chip"><input type="checkbox" id="sigLive"> 真实只读连接（live）</label>
+            <button class="btn ghost" type="button" id="sigLiveBtn">读取 Dataset Quality</button>
+          </div>
+          <p class="muted sig-note">离线清单只提示参数是否声明发送，不估算 EMQ。在线探测调用 Meta <code>dataset_quality</code> 接口，仅 GET、不写入；EMQ 来自真实响应，缺失显示「暂无数据」。匹配键优先级：邮箱 / 点击 ID 为高，电话 / 外部 ID / fbp / IP / UA 为中。</p>
+          <div id="sigCapiResult" class="sig-result" hidden></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>素材疲劳看板</h2><span class="muted">官方成本口径 + 行业经验信号（分开标注）</span></div>
+          <div class="form sig-form">
+            <div class="field"><label>广告账户（留空=全部）</label><input id="sigFatigueAccount" placeholder="act_1000001"></div>
+            <div class="field"><label>统计层级</label><select id="sigFatigueLevel"><option value="">全部层级</option><option value="ad">广告</option><option value="adset">广告组</option><option value="campaign">广告系列</option></select></div>
+            <div class="field"><label>对照峰值窗口</label><select id="sigFatigueDays"><option value="7">7 天</option><option value="14" selected>14 天</option><option value="30">30 天</option></select></div>
+            <div class="field"><label>渠道</label><select id="sigFatiguePlatform"><option value="">全部渠道</option></select></div>
+          </div>
+          <div class="row between"><span class="msg" id="sigFatigueMsg"></span><button class="btn" type="button" id="sigFatigueBtn">分析疲劳</button></div>
+          <div id="sigFatigueSummary" class="sig-summary" hidden></div>
+          <div class="table-wrap"><table class="rep-table sig-table"><thead><tr><th>对象</th><th>状态</th><th>成本比</th><th>Frequency</th><th>CTR 跌幅</th><th>CPM 变化</th><th>诊断</th><th>建议</th></tr></thead><tbody id="sigFatigueBody"></tbody></table></div>
+          <p class="muted sig-note" id="sigFatigueNote"></p>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>疲劳趋势图</h2><span class="muted">CPA / CPM / CTR / Frequency 逐日走势，缺失断线不补 0</span></div>
+          <div class="form sig-form">
+            <div class="field"><label>广告账户（可空）</label><input id="trendAccount" placeholder="act_1000001"></div>
+            <div class="field"><label>对象 ID（可空）</label><input id="trendEntity" placeholder="campaign / adset / ad ID"></div>
+            <div class="field"><label>统计层级</label><select id="trendLevel"><option value="">全部层级</option><option value="ad">广告</option><option value="adset">广告组</option><option value="campaign">广告系列</option></select></div>
+            <div class="field"><label>天数</label><select id="trendDays"><option value="7">7 天</option><option value="14" selected>14 天</option><option value="30">30 天</option></select></div>
+          </div>
+          <div class="row between"><span class="msg" id="trendMsg"></span><button class="btn" type="button" id="trendBtn">绘制趋势</button></div>
+          <div id="trendSummary" class="sig-summary" hidden></div>
+          <div id="trendChart" class="trend-chart" hidden></div>
+          <p class="muted sig-note" id="trendNote"></p>
+        </div>
+      </section>
+
+      <!-- ===== 风控：护栏 / 素材去重 / 学习期 ===== -->
+      <section class="view" id="view-guard">
+        <div class="panel">
+          <div class="panel-head"><h2>账户级 Kill Switch</h2><span class="muted">实例护栏：只生成提议，不自动暂停或修改广告</span></div>
+          <div class="form sig-form">
+            <div class="field"><label>配置键</label><input id="guardKey" value="default"></div>
+            <div class="field"><label>广告账户（可空=全部）</label><input id="guardAccount" placeholder="act_1000001"></div>
+            <div class="field"><label>账户日消耗硬上限（账户币种）</label><input id="guardDailyCap" type="number" min="0" step="0.01" value="0"></div>
+            <div class="field"><label>单广告组日消耗上限</label><input id="guardAdsetCap" type="number" min="0" step="0.01" value="0"></div>
+            <div class="field"><label>暂停范围（无 adset 数据时）</label><select id="guardLevel">
+              <option value="campaign">广告系列</option><option value="adset">广告组</option><option value="ad">广告</option>
+            </select></div>
+          </div>
+          <div class="sig-actions">
+            <label class="chk chip"><input type="checkbox" id="guardEnabled" checked> 启用护栏</label>
+            <label class="chk chip"><input type="checkbox" id="guardKill" checked> 超限时暂停全部对象（仅提议）</label>
+            <button class="btn" type="button" id="guardSaveBtn">保存配置</button>
+            <button class="btn ghost" type="button" id="guardEvalBtn">立即评估</button>
+            <button class="btn ghost" type="button" id="guardDeleteBtn">删除配置</button>
+            <span class="msg" id="guardMsg"></span>
+          </div>
+          <p class="muted sig-note">超限只会生成需人工审批的暂停提议。护栏最快只在你点击评估时运行，不能替代 Meta 后台的实时限额。</p>
+          <div id="guardResult" class="sig-result" hidden></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>素材多元化去重</h2><span class="muted">上传前识别会被 Meta 归为同一创意的变体</span></div>
+          <div class="form sig-form">
+            <div class="field full"><label>手动素材（每行一条：名称|概念|钩子|视觉|形式|标签）</label>
+              <textarea id="dupItems" rows="5" spellcheck="false" placeholder="学生UGC-省钱|学生|省钱|自拍|视频|ugc,学生&#10;宝妈场景-带娃|宝妈|带娃|厨房|视频|ugc,宝妈"></textarea>
+            </div>
+            <div class="field"><label>相似度阈值（0-1）</label><input id="dupThreshold" type="number" min="0.1" max="1" step="0.05" value="0.55"></div>
+          </div>
+          <div class="sig-actions">
+            <button class="btn" type="button" id="dupCheckBtn">检查手动素材</button>
+            <button class="btn ghost" type="button" id="dupAssetsBtn">检查素材库</button>
+            <span class="msg" id="dupMsg"></span>
+          </div>
+          <p class="muted sig-note">人设 / 场景 / 动机 / 证明方式至少改变两项才算新概念；仅换配色、CTA、裁剪大概率被归为同一创意。</p>
+          <div id="dupResult" class="sig-result" hidden></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>学习期 / Significant Edit 检查</h2><span class="muted">提交任务前预览改动风险，不修改任务</span></div>
+          <div class="form sig-form">
+            <div class="field full"><label>任务 JSON（草稿）</label><textarea id="learnTaskJson" rows="6" spellcheck="false" placeholder='{"name":"测试","daily_budget":150,"targeting":{"age_min":25}}'></textarea></div>
+            <div class="field full"><label>原版本 JSON（可选，用于对比显著改动）</label><textarea id="learnBaseJson" rows="4" spellcheck="false" placeholder='{"daily_budget":100,"targeting":{"age_min":18}}'></textarea></div>
+          </div>
+          <div class="sig-actions"><button class="btn" type="button" id="learnBtn">检查学习期影响</button><span class="msg" id="learnMsg"></span></div>
+          <div id="learnResult" class="sig-result" hidden></div>
+        </div>
+      </section>
+
+      <!-- ===== 任务编辑（可视化配置 + 高级 JSON） ===== -->
+      <section class="view" id="view-editor">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>任务配置</h2>
+            <div class="row">
+              <button class="btn ghost tiny" type="button" data-ed-act="add-task">＋ 添加任务</button>
+              <button class="btn ghost" id="formatBtn">校验配置</button>
+              <button class="btn" id="saveTasksBtn">保存任务</button>
+            </div>
+          </div>
+          <p class="muted">用中文表单配置批量任务，不用写代码；改了任何一项都会实时同步到底部 JSON。任务文件：<span id="taskPath"></span></p>
+          <div class="summary ed-summary" id="editorSummary"></div>
+          <div class="row between"><span id="editorMsg" class="msg"></span></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2>默认设置</h2><span class="muted">每个任务都会继承这里的值；在任务卡片里单独填写即可覆盖它</span></div>
+          <div id="editorDefaults"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>任务列表</h2>
+            <div class="row">
+              <span class="muted" id="editorTaskCount"></span>
+              <button class="btn tiny" type="button" data-ed-act="add-task">＋ 添加任务</button>
+            </div>
+          </div>
+          <div id="editorTasks" class="ed-tasks"></div>
+        </div>
+
+        <div class="panel">
+          <details class="adv-panel" id="editorAdv">
+            <summary>高级：直接编辑 JSON（懂代码时使用）</summary>
+            <p class="muted">可视化表单没有覆盖的字段（例如自定义受众、版位、系列层预算、像素优化、素材 creatives 等）可以在这里改；未识别的字段会原样保留。</p>
+            <textarea id="taskEditor" spellcheck="false" class="editor"></textarea>
+            <div class="row between"><span class="muted">文本与上方可视化表单双向同步</span><span class="muted" id="jsonSyncState"></span></div>
+            <div class="field" style="margin-top:16px">
+              <label>可用字段参考</label>
+              <div class="chips" id="fieldChips"></div>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- ===== 预览与运行 ===== -->
+      <section class="view" id="view-run">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>执行计划</h2>
+            <div class="row">
+              <button class="btn ghost" id="previewBtn">生成预览</button>
+              <button class="btn" id="dryRunBtn">干跑执行</button>
+              <label class="switch"><input type="checkbox" id="liveToggle"><span>真实执行</span></label>
+              <button class="btn danger" id="liveRunBtn" disabled>发送请求</button>
+            </div>
+          </div>
+          <p class="muted" id="runHint">默认 dry-run，仅生成计划与台账，不访问任何服务。勾选「真实执行」并二次确认后才会调用 Graph API。</p>
+          <div id="runSummary" class="summary"></div>
+          <div id="runOutput" class="run-output">
+            <div class="plan-empty">
+              <span class="plan-empty-ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16M4 12h10M4 19h7"/><circle cx="18" cy="17" r="3"/><path d="M18 15.5v1.6l1.1.8"/></svg>
+              </span>
+              <b>还没有预览结果</b>
+              <span>进入本页会自动生成预览；也可以点上方「生成预览」或「干跑执行」。结果会按「系列 → 广告组 → 广告」用卡片展示，原始 JSON 收在底部折叠区。</span>
+            </div>
+          </div>
+          <details class="env-raw" id="runRawWrap" hidden>
+            <summary>查看原始返回 JSON（排障用）</summary>
+            <pre id="runRawJson" class="code"></pre>
+          </details>
+        </div>
+      </section>
+
+      <!-- ===== 运行记录（可视台账：列表 + 步骤时间线） ===== -->
+      <section class="view" id="view-runs">
+        <div class="runs-hero" id="runsHero">
+          <div class="runs-hero-main">
+            <span class="runs-hero-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5h14a1.5 1.5 0 0 1 1.5 1.5v12A1.5 1.5 0 0 1 19 19.5H5A1.5 1.5 0 0 1 3.5 18V6A1.5 1.5 0 0 1 5 4.5z"/><path d="M7.5 9h9M7.5 12.5h9M7.5 16h5"/></svg>
+            </span>
+            <div class="runs-hero-text">
+              <h2 id="runsHeroTitle">运行台账</h2>
+              <p id="runsHeroDesc">每次「预览与运行」都会生成一份台账，这里按时间倒序列出，点任意一份即可查看它每一步做了什么、成功还是失败。</p>
+              <div class="env-hero-pills" id="runsHeroPills"></div>
+            </div>
+          </div>
+          <div class="runs-hero-actions">
+            <button class="btn ghost" id="refreshRunsBtn" type="button">刷新</button>
+          </div>
+        </div>
+        <div class="runs-layout">
+          <aside class="panel runs-side" aria-label="台账列表">
+            <div class="runs-side-head">
+              <div class="rep-seg runs-filter" id="runsFilter" role="group" aria-label="筛选台账">
+                <button type="button" data-runs-filter="all">全部</button>
+                <button type="button" data-runs-filter="failed">有失败</button>
+                <button type="button" data-runs-filter="live">真实执行</button>
+                <button type="button" data-runs-filter="dry">干跑</button>
+              </div>
+              <input id="runsSearch" class="search runs-search" type="search" placeholder="搜索文件名或任务名…" autocomplete="off" aria-label="搜索台账">
+            </div>
+            <div id="runsList" class="runs-list"></div>
+            <div class="runs-side-foot muted" id="runsCount"></div>
+          </aside>
+          <div class="panel runs-detail-panel">
+            <div class="panel-head runs-detail-head">
+              <div class="runs-detail-title">
+                <h2>步骤明细</h2>
+                <span class="muted mono" id="runDetailName"></span>
+              </div>
+              <span class="muted runs-detail-hint" id="runDetailHint"></span>
+            </div>
+            <div id="runDetail" class="runs-detail">
+              <div class="run-empty">
+                <b>还没有选中的台账</b>
+                <span>在左侧列表点一份台账，这里会按时间顺序展示每一步的请求与结果。</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 渠道接入（多平台凭据与接入状态） ===== -->
+      <section class="view" id="view-platforms">
+        <div class="pf-hero" id="pfHero">
+          <div class="pf-hero-main">
+            <span class="pf-hero-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.4 3.8 5.3 3.8 8.5s-1.3 6.1-3.8 8.5c-2.5-2.4-3.8-5.3-3.8-8.5S9.5 5.9 12 3.5z"/></svg>
+            </span>
+            <div class="pf-hero-text">
+              <h2 id="pfHeroTitle">渠道接入</h2>
+              <p>一套任务、报表与规则，多渠道凭据分开管理：凭据加密保存在凭据保险库，默认只做格式校验，不发送任何网络请求。</p>
+              <div class="env-hero-pills" id="pfHeroPills"></div>
+            </div>
+          </div>
+          <div class="pf-hero-actions">
+            <button class="btn ghost" type="button" id="pfRefreshBtn">刷新状态</button>
+          </div>
+        </div>
+        <div class="pf-flow" aria-label="接入流程">
+          <span class="pf-flow-step"><b>①</b> 保存凭据到凭据保险库</span>
+          <span class="pf-flow-arrow">→</span>
+          <span class="pf-flow-step"><b>②</b> 校验字段与格式</span>
+          <span class="pf-flow-arrow">→</span>
+          <span class="pf-flow-step"><b>③</b> 适配器接入后即可投放（Meta 已就绪）</span>
+        </div>
+        <div class="pf-grid" id="pfGrid"></div>
+        <p class="muted pf-foot-note">说明：未接入适配器的渠道只保存配置并做格式校验，不会伪装成「已连接」；接入后创建、报表、规则会按相同逻辑复用渠道上下文。</p>
+      </section>
+
+      <!-- ===== 设置 ===== -->
+      <section class="view" id="view-settings">
+        <div class="panel settings-callout">
+          <div class="settings-callout-main">
+            <span class="pf-mark pf-mark-multi" aria-hidden="true">8</span>
+            <div>
+              <b>多渠道接入</b>
+              <p class="muted" id="settingsChannelNote">当前支持 Meta；TikTok、Google Ads 等渠道的凭据在「渠道接入」中分别配置与校验。</p>
+            </div>
+          </div>
+          <button class="btn ghost" type="button" id="settingsGoPlatformsBtn">打开渠道接入 →</button>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Meta 投放配置</h2><button class="btn" id="saveConfigBtn">保存配置</button></div>
+          <p class="muted">Meta（Facebook / Instagram）连接参数与全局执行设置，写入工程根目录 config.json（已 gitignore）。令牌与 App Secret 加密写入凭据保险库，界面永不回显明文；留空即保持原值。也可用环境变量 FB_ACCESS_TOKEN 等覆盖。</p>
+          <div id="configForm" class="config-form"></div>
+          <div class="row between"><span id="configMsg" class="msg"></span></div>
+        </div>
+        <div class="panel" id="targetPanel">
+          <div class="panel-head"><h2>投放目标与盈亏线</h2><span class="muted">所有止损/扩量阈值的推导基准；缺失项显示「权限缺失 / 暂无数据」，不当作 0</span></div>
+          <p class="muted">盈亏平衡 ROAS = 1 ÷ 毛利率；目标 CPA = 客单价 ÷ 目标 ROAS。规则里的阈值可引用 @target_cpa / @break_even_cpa / @target_roas，改一次目标全盘更新。</p>
+          <div class="form target-form">
+            <div class="field"><label>广告账户（留空为全局默认）</label><input id="targetAccount" placeholder="act_1000001"></div>
+            <div class="field"><label>客单价 AOV</label><input id="targetAov" type="number" step="0.01" min="0" placeholder="如 39.9"></div>
+            <div class="field"><label>毛利率（0–1）</label><input id="targetMargin" type="number" step="0.01" min="0" max="1" placeholder="如 0.55"></div>
+            <div class="field"><label>目标 ROAS（可空=用盈亏线）</label><input id="targetRoas" type="number" step="0.01" min="0" placeholder="如 2.5"></div>
+            <div class="field"><label>币种</label><select id="targetCurrency"><option>USD</option><option>CNY</option><option>EUR</option><option>GBP</option><option>JPY</option><option>THB</option><option>BRL</option><option>MXN</option></select></div>
+          </div>
+          <div class="row between"><span class="msg" id="targetMsg"></span>
+            <div class="row"><button class="btn ghost" type="button" id="targetDeleteBtn">删除</button><button class="btn" type="button" id="targetSaveBtn">保存目标</button></div>
+          </div>
+          <div id="targetDerived" class="target-derived">尚未计算</div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>当前生效值</h2><span class="muted" id="configSourceNote"></span></div>
+          <div id="configView" class="kv-list">载入中…</div>
+          <details class="env-raw" id="configRawWrap">
+            <summary>原始配置（脱敏 JSON，排障用）</summary>
+            <pre id="configRaw" class="code">载入中…</pre>
+          </details>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<!-- 渠道投放账户弹窗（多账户：一个渠道下 N 个账户） -->
+<div class="modal-mask" id="pfAccountModal" hidden>
+  <div class="modal modal-pf-acct">
+    <div class="modal-head">
+      <div class="pf-modal-title">
+        <span class="pf-mark" id="pfAcctMark" aria-hidden="true">M</span>
+        <div>
+          <h3 id="pfAcctTitle">添加投放账户</h3>
+          <span class="muted" id="pfAcctSub"></span>
+        </div>
+      </div>
+      <button class="modal-x" type="button" id="pfAcctClose" aria-label="关闭">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="pf-banner info" id="pfAcctBanner">
+        <span class="pf-banner-ico" aria-hidden="true">i</span>
+        <div><b id="pfAcctBannerTitle">录入投放账户</b><span id="pfAcctBannerText"></span></div>
+      </div>
+      <div id="pfAcctForm" class="pf-acct-form"></div>
+      <label class="chk pf-acct-default"><input type="checkbox" id="pfAcctDefault"> 设为该渠道默认账户（创建页默认勾选）</label>
+      <div id="pfAcctVerify" class="acct-verify" hidden></div>
+      <div class="msg" id="pfAcctMsg"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn ghost" type="button" id="pfAcctCancel">取消</button>
+      <button class="btn ghost" type="button" id="pfAcctCheck">自检</button>
+      <button class="btn" type="button" id="pfAcctSave">保存账户</button>
+    </div>
+  </div>
+</div>
+
+<!-- 渠道配置弹窗 -->
+<div class="modal-mask" id="platformModal" hidden>
+  <div class="modal modal-pf">
+    <div class="modal-head">
+      <div class="pf-modal-title">
+        <span class="pf-mark" id="pfModalMark" aria-hidden="true">M</span>
+        <div>
+          <h3 id="pfModalName">渠道</h3>
+          <span class="muted" id="pfModalVendor"></span>
+        </div>
+      </div>
+      <button class="modal-x" type="button" id="pfModalClose" aria-label="关闭">×</button>
+    </div>
+    <div class="modal-body">
+      <div id="pfModalStatus"></div>
+      <p class="muted pf-modal-summary" id="pfModalSummary"></p>
+      <div class="pf-modal-meta" id="pfModalMeta"></div>
+      <details class="pf-guide" id="pfModalGuideWrap">
+        <summary>接入指引与能力</summary>
+        <div id="pfModalGuide"></div>
+      </details>
+      <div class="pf-fields" id="pfModalForm"></div>
+      <div id="pfModalResult"></div>
+    </div>
+    <div class="modal-footer pf-modal-foot">
+      <label class="chk pf-live-chk" id="pfLiveChkWrap" hidden><input type="checkbox" id="pfLiveChk"> 同时向 Meta 发送探测（live）</label>
+      <span class="msg" id="pfModalMsg"></span>
+      <div class="row">
+        <button class="btn ghost" type="button" id="pfAcctOpenBtn">添加投放账户</button>
+        <button class="btn ghost" type="button" id="pfTestBtn">离线校验</button>
+        <button class="btn" type="button" id="pfSaveBtn">保存配置</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 版位选择弹窗 -->
+<div class="modal-mask" id="positionsModal" hidden>
+  <div class="modal">
+    <div class="panel-head">
+      <h3>选择发布版位</h3>
+      <button class="btn ghost" id="positionsClose" type="button">关闭</button>
+    </div>
+    <p class="muted">勾选要投放的版位，取消勾选即视为排除；只对已勾选的投放平台生效。点「确定」保存，关闭则放弃本次修改。</p>
+    <div id="positionsBody" class="positions-body"></div>
+    <div class="row between">
+      <span class="muted" id="positionsCount"></span>
+      <div class="row">
+        <button class="btn ghost" id="positionsAll" type="button">全选</button>
+        <button class="btn" id="positionsDone" type="button">确定</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 通用信息弹窗（任务详情 / 成功 / 错误提示） -->
+<div class="modal-mask" id="infoModal" hidden>
+  <div class="modal modal-info">
+    <div class="modal-head">
+      <h3 id="infoTitle">提示</h3>
+      <button class="modal-x" type="button" id="infoClose" aria-label="关闭">×</button>
+    </div>
+    <div class="modal-body" id="infoBody"></div>
+    <div class="modal-footer">
+      <button class="btn" type="button" id="infoOk">确定</button>
+    </div>
+  </div>
+</div>
+
+<!-- 帖子编号弹窗（对齐原程序 modal.confirm） -->
+<div class="modal-mask" id="postIdModal" hidden>
+  <div class="modal modal-post">
+    <div class="modal-head">
+      <h3>输入帖子编号</h3>
+      <button class="modal-x" type="button" id="postIdClose" aria-label="关闭">×</button>
+    </div>
+    <div class="modal-body">
+      <input id="postIdInput" class="post-id-input" placeholder="格式：原帖主页编号_原帖编号" autocomplete="off">
+      <p class="post-note"><span class="req">*</span> 请注意，需要带原帖主页编号，并且使用“_”符号分割。</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn ghost" type="button" id="postIdCancel">取消</button>
+      <button class="btn" type="button" id="postIdOk">确定</button>
+    </div>
+  </div>
+</div>
+
+<!-- 添加渠道账户弹窗（替代原程序账户池 OAuth 流程） -->
+<div class="modal-mask" id="accountModal" hidden>
+  <div class="modal modal-sm">
+    <div class="modal-head">
+      <h3>添加 Meta 账户</h3>
+      <button class="modal-x" type="button" id="accountModalClose" aria-label="关闭">×</button>
+    </div>
+    <div class="modal-body form one">
+      <p class="muted" style="margin-bottom:10px">保存到 Meta 渠道账户池；同一令牌下可添加多个广告账户，创建广告时勾选多个即可让同一素材一次投到多个账户。</p>
+      <div class="field"><label for="acct_nickname">账户昵称（便于区分）</label><input id="acct_nickname" placeholder="例如：北美01" autocomplete="off"></div>
+      <div class="field"><label for="acct_account">广告账户 ID <span class="req">*</span></label><input id="acct_account" placeholder="act_ 开头或纯数字" autocomplete="off"></div>
+      <div class="field"><label for="acct_page">主页编号 Page ID</label><input id="acct_page" placeholder="Facebook 主页 ID（可稍后补）" autocomplete="off"></div>
+      <div class="msg" id="acctMsg"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn ghost" type="button" id="accountCancel">取消</button>
+      <button class="btn" type="button" id="accountOk">确定</button>
+    </div>
+  </div>
+</div>
+
+<!-- 底部主导航（对齐原程序三项 Tab：创建 / 任务 / 我的） -->
+<nav class="tabbar" id="tabbar" aria-label="主导航">
+  <button class="tab-item active" type="button" data-tab="create">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg><span>创建</span>
+  </button>
+  <button class="tab-item" type="button" data-tab="jobs">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg><span>任务</span>
+  </button>
+  <button class="tab-item" type="button" data-tab="me">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><span>我的</span>
+  </button>
+</nav>
+
+<div class="lang-switch lang-fab" data-lang-switch data-no-i18n role="group" aria-label="Language / 语言">
+  <button type="button" data-lang="zh" class="active">中文</button>
+  <button type="button" data-lang="en">EN</button>
+  <button type="button" data-lang="ja">日本語</button>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script src="/i18n-dict.js"></script>
+<script src="/i18n.js"></script>
+<script src="/app.js"></script>
+<script src="/parity.js"></script>
+<script src="/platform.js"></script>
+</body>
+</html>

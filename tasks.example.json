@@ -1,0 +1,32 @@
+{
+  "defaults": {
+    "objective": "OUTCOME_SALES",
+    "status": "PAUSED",
+    "daily_budget": 2000,
+    "billing_event": "IMPRESSIONS",
+    "optimization_goal": "OFFSITE_CONVERSIONS",
+    "bid_strategy": "LOWEST_COST_WITHOUT_CAP",
+    "link": "https://example.com/landing",
+    "message": "示例广告文案",
+    "targeting": {
+      "countries": ["US"],
+      "age_min": 18,
+      "age_max": 65,
+      "publisher_platforms": ["facebook", "instagram"],
+      "device_platforms": ["mobile", "desktop"]
+    }
+  },
+  "tasks": [
+    {
+      "name": "demo-alpha",
+      "adset_count": 2,
+      "assets": [{ "type": "image", "image_hash": "REPLACE_WITH_IMAGE_HASH" }]
+    },
+    {
+      "name": "demo-beta",
+      "adset_count": 1,
+      "daily_budget": 1500,
+      "campaign": { "objective": "OUTCOME_AWARENESS" }
+    }
+  ]
+}
