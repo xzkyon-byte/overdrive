@@ -19,9 +19,9 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-5e5ce6?style=flat-square" alt="MIT License"></a>
 </p>
 
-<p align="center"><b>Multi-platform ad operations hub · multi-tenant, self-hosted, dry-run by default.</b></p>
+<p align="center"><b>Multi-platform ad management system · multi-tenant · self-hosted · dry-run first</b></p>
 
-<p align="center">One console covering the whole loop — insights → ad creation → task runs → assets → strategies → risk control → review.<br>A self-hosted ad console for short-drama &amp; web-novel exporters, app and game growth teams, cross-border brands, and agencies.</p>
+<p align="center">For teams running paid acquisition across multiple ad platforms: ad creation, task execution, creative and rule management, reporting, and a multi-tenant operations console.</p>
 
 <p align="center">
   <a href="#quick-start">Quick Start</a> ·
@@ -36,57 +36,59 @@
 
 ---
 
-OVERDRIVE (`overdrive`, v1.0) is an ad operations workbench for teams running paid acquisition across multiple platforms. Whether you are in short-drama or web-novel exports, app or game growth, cross-border e-commerce, brand marketing, or an agency running ads for clients — as long as you buy traffic across Meta, TikTok, Google Ads and peers, it pulls the most scattered parts of day-to-day ad ops into one self-hosted console: performance dashboards, multi-platform ad creation, tasks and dry-run previews, asset and strategy tooling, rules and guardrails, reporting, and a multi-tenant platform console for developers and platform operators.
+OVERDRIVE (`overdrive`, v1.0) is a self-hosted ad management system. The backend uses only the Python standard library and stores data in SQLite (WAL); the UI runs in a browser. It integrates with 8 channels — Meta, TikTok, Google Ads, Kwai, Taboola, Outbrain, Microsoft Ads, and Apple Search Ads — and covers ad creation, batch tasks, dry-run previews, creative and rule management, dashboards, and a multi-tenant platform console with role-based access control.
 
-Unlike tools that simply fire requests at ad platforms, OVERDRIVE is **dry-run first** by design: new ads default to draft/paused, real writes must be explicitly enabled and human-confirmed; missing metrics are labeled as missing permission / no data and never faked as 0; every high-risk action leaves an audit trail.
+It is used by short-drama and web-novel exporters, app and game publishers, cross-border e-commerce brands, in-house marketing teams, agencies, and engineering teams building an internal ad platform.
+
+The system runs in dry-run mode by default: it generates a complete request plan without sending write requests to ad platforms. New ads are created as drafts or paused; live delivery requires explicitly enabling `live` and human confirmation. Metrics that the platform does not return or the current account cannot access are shown as "permission missing / no data" instead of 0. User management, entitlement changes, password operations, and configuration changes are written to the audit log.
 
 ## Use Cases
 
-OVERDRIVE is not tied to a single industry — its core is the "multi-platform + multi-account + multi-client" workflow:
+One deployment can serve multiple teams and scenarios, with channels, strategies, and quotas configured per customer:
 
-- **Short-drama / web-novel / content exporters**: multilingual creatives, bulk ad creation across accounts, drama archive and creative-fatigue monitoring
-- **App / game growth teams**: cross-channel user acquisition, per-channel permissions and quotas, sub-user collaboration
-- **Cross-border e-commerce / DTC brands**: multi-region and multi-product campaigns, consolidated reporting and CSV export
-- **Agencies / media-buying teams**: multi-tenant platform console — grant channels and strategies per client, review audits and data per client
-- **In-house ad platforms**: MIT-licensed, zero third-party dependencies, self-hosted and easy to extend
+- **Short-drama / web-novel / content exporters**: multilingual creatives, bulk ad creation across accounts, drama archive, creative-fatigue monitoring
+- **App / game publishers**: cross-channel user acquisition, per-channel permissions and quotas, sub-user collaboration
+- **Cross-border e-commerce / DTC brands**: multi-region and multi-product campaigns, consolidated reporting, CSV export
+- **Agencies / media-buying teams**: multi-tenant console with per-client channels, strategies, data, and audit views
+- **In-house ad platforms**: MIT-licensed foundation for internal development and customization
 
 ## Core Capabilities
 
 ### Dashboard
 
-The first screen after sign-in is the dashboard scoped to the current account: a KPI summary (spend, impressions, clicks, conversions, CPA, ROAS), 7 / 14 / 30-day trends, channel breakdown, account ranking, guardrail and creative-fatigue signals, recent runs, and quick actions. Each role only sees the data it is allowed to see.
+The home screen is a dashboard scoped to the signed-in account: spend, impressions, clicks, conversions, CPA, and ROAS summaries; 7 / 14 / 30-day trends; channel breakdown; account ranking; guardrail and creative-fatigue signals; recent runs; and shortcuts. Data is filtered by role and only shows what the account is allowed to view.
 
 ### Multi-platform ad creation
 
-One creation workflow covers 8 ad channels, switching form parameters, field validation, and request plans per channel. It supports referencing custom audiences, geo packs, ad copy, tracking groups, and other resources, with required-field progress, parameter preview, and quota checks before creation.
+A shared creation flow supports 8 channels and loads the corresponding form, field validation, and request plan per channel. It supports referencing custom audiences, geo packs, ad copy, tracking groups, and other resources, with required-field progress, parameter preview, and quota checks before submission.
 
 ### Tasks, previews & dry runs
 
-- Task documents: save creation plans as reusable JSON, with visual task editing and templates.
-- Preview & run: generate the full request plan first, then simulate with dry-run; real execution requires an explicit `live` and human confirmation.
-- Run records: task progress, succeeded / failed / skipped counts, and a JSONL ledger for traceability.
+- Task documents: save creation plans as reusable JSON, with visual editing and templates.
+- Preview & run: generate the full request plan first, then simulate with dry-run; live execution requires an explicit `live` flag and human confirmation.
+- Run records: task progress, succeeded / failed / skipped counts, and a JSONL ledger.
 
 ### Assets & strategy tooling
 
-The asset library supports similarity tags, creative fatigue, and creative diagnostics; the resource pool manages geo packs, audience packs, copy packs, strategy groups, and tracking groups in one place; rules, growth planning, signal config, and safety guardrails turn media-buyer experience into reusable workflows.
+The asset library provides similarity tags, creative fatigue, and creative diagnostics. The resource pool manages geo packs, audience packs, copy packs, strategy groups, and tracking groups. Rules, growth planning, signal configuration, and safety guardrails turn recurring operations into reusable workflows.
 
 ### Multi-tenant platform console
 
-A separate console for developers and platform operations teams: customer (tenant) onboarding and plans, channel and advanced-strategy entitlements, a cross-customer spend dashboard, customer user and sub-user management, password reset/view (super admin only, written to audit), audit logs, and team account management.
+A separate console for platform operators: customers (tenants) and plans, channel and advanced-strategy entitlements, a cross-customer spend dashboard, customer users and sub-users, password reset/view (super admin only, audited), audit logs, and team accounts.
 
 ### Roles & isolation
 
-- **Platform side**: `super_admin` / `platform_op` — only handle customer onboarding, entitlements, user management, and data viewing; no direct access to ad delivery.
-- **Customer side**: `admin` / `operator` / `analyst` / `viewer`. Data is fully isolated between customers; the customer admin and all sub-users of the same customer share that customer's data.
-- **Sub-user visibility**: a customer admin can set each sub-user's visible channels and available advanced strategies one by one; permissions can only narrow, never exceed what the platform granted to the customer.
+- **Platform side**: `super_admin` / `platform_op` — customer onboarding, entitlements, user management, and data viewing; no direct ad delivery.
+- **Customer side**: `admin` / `operator` / `analyst` / `viewer`. Data is isolated between customers; the customer admin and all sub-users of one customer share that customer's data.
+- **Sub-user scope**: a customer admin can set each sub-user's visible channels and available advanced strategies. Permissions can only narrow, never exceed what the platform granted the customer.
 
 ### Trilingual UI
 
-Built-in **中文 / English / 日本語** support:
+The UI supports **中文 / English / 日本語**:
 
-- Language switching is available on the sign-in page, the desktop top bar, and a floating control on mobile; the choice is saved in the browser (`localStorage`) and persists across reloads.
-- UI copy is translated by the local dictionary `web/i18n-dict.js` and runtime `web/i18n.js`, covering static HTML, JS-rendered text, and attributes such as `placeholder / title / aria-label`; switching takes effect instantly without a reload.
-- Business data (customer names, account names, notes, etc. entered by users) stays in its original language and is never translated.
+- Language switching is available on the sign-in page, desktop top bar, and mobile floating control; the choice is stored in `localStorage` and persists across reloads.
+- UI text is translated by the local dictionary `web/i18n-dict.js` and runtime `web/i18n.js`, covering static HTML, JS-rendered text, and attributes such as `placeholder / title / aria-label`. Switching takes effect immediately without a reload.
+- Business data such as customer names, account names, and notes stays in its original form.
 
 ## Channels & Strategies
 
@@ -145,7 +147,7 @@ python -m overdrive run      --config config.json --tasks tasks.example.json
 
 ## Architecture
 
-The backend has zero third-party dependencies and is split into clear modules by responsibility; the frontend is a build-free vanilla single-page app.
+The backend uses only the Python standard library and is split into modules by responsibility; the frontend is a build-free vanilla single-page app.
 
 | Module | Responsibility |
 |---|---|
@@ -181,7 +183,7 @@ overdrive/
 
 - **Dry-run by default**: no real ad requests are sent proactively; only an explicit `live` executes real writes, and it still requires human approval.
 - **New ads default to paused/draft**: never auto-published, never auto-modify existing ad status.
-- **Never fabricate missing data**: missing metrics are shown as "missing permission / no data", never treated as 0; LLM/rule output is a proposal, not a command.
+- **Missing metrics are never zeroed**: metrics the API does not return or the account cannot access are shown as "missing permission / no data". LLM and rule outputs are treated as suggestions, not executed directly.
 - **RBAC deny-by-default**: every write endpoint goes through a unified permission gate; anonymous users only get identity probing, everything else is 403; the console stays hidden until identity is confirmed.
 - **Tenant isolation**: business tables, accounts, reports, tasks, ledgers, and config keys are all scoped per customer; platform accounts never enter the ad delivery path.
 - **Credential isolation**: login passwords are salted and hashed; the reversible password copy is encrypted with a separate key file (`data/.secret.key`); credentials never enter version control.
@@ -217,15 +219,15 @@ python -m compileall -q overdrive tests
 
 ## Author & Contact
 
-> **If OVERDRIVE is the console your team has been looking for, don't just star it — say hi.**
+> **If OVERDRIVE fits your ad operations, feel free to reach out on WeChat.**
 >
-> I'm the author. OVERDRIVE comes from real pain running multi-platform ads: inconsistent fields across platforms, live delivery you don't dare to enable, sub-user permissions that are hard to contain, platform and customer data mixed together. Add me on WeChat: [**Kyon9988**](docs/readme/wechat-qr.png) (click for the QR code), note **"OVERDRIVE + what you want to do"** (e.g. deploy / customize / compare notes), and I'll send you:
+> The project comes from real problems in multi-platform ad buying: inconsistent fields across channels, hesitation to enable live delivery, sub-user permissions that are hard to narrow, and platform and customer data getting mixed together. Add me on WeChat: [**Kyon9988**](docs/readme/wechat-qr.png) (click for the QR code), note **"OVERDRIVE + what you need"** (e.g. deployment / customization / general questions), and I'll send you:
 >
-> - The "Multi-platform ad console deployment checklist" (domain, reverse proxy, certificate auto-renewal, multi-tenant bootstrap)
+> - The "Multi-platform ad console deployment checklist" (domain, reverse proxy, certificate auto-renewal, multi-tenant setup)
 > - The trilingual dictionary and platform-console structure templates
-> - Early notices on new versions and features
+> - Release and feature updates
 >
-> No group chats, no broadcasts — I only reply to people actually building. If you only want the source, it's all in the repo; no need to add me. If you want to bring this workflow into your own business, let's talk.
+> No group chats or broadcasts. If you only need the source code, it is all in the repository — no need to add me. If you want to apply the system to your own business, let's talk.
 
 ## Notes
 
