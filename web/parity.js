@@ -56,7 +56,7 @@
           '<button type="button" data-lang="ja">日本語</button>' +
         '</div>' +
         '<div class="auth-brand"><div class="auth-logo">' + ICON.brand + '</div>' +
-          '<div class="auth-brand-text"><h1>OVERDRIVE</h1><p>超频投放中枢 · 短剧出海广告投放</p></div></div>' +
+          '<div class="auth-brand-text"><h1>OVERDRIVE</h1><p>超频投放中枢 · 多平台广告投放运营</p></div></div>' +
         '<div class="auth-heading"><h2 id="authTitle"></h2><p id="authSub"></p></div>' +
         '<form class="auth-form" id="authForm">' +
           '<div class="auth-field"><span class="auth-ico">' + ICON.user + '</span>' +

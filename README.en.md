@@ -19,12 +19,13 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-5e5ce6?style=flat-square" alt="MIT License"></a>
 </p>
 
-<p align="center"><b>Ad operations hub for short-drama going global · multi-platform, multi-tenant, dry-run by default.</b></p>
+<p align="center"><b>Multi-platform ad operations hub · multi-tenant, self-hosted, dry-run by default.</b></p>
 
-<p align="center">One console covering the whole loop — insights → ad creation → task runs → assets → strategies → risk control → review.<br>A self-hosted ad console for short-drama teams expanding overseas.</p>
+<p align="center">One console covering the whole loop — insights → ad creation → task runs → assets → strategies → risk control → review.<br>A self-hosted ad console for short-drama &amp; web-novel exporters, app and game growth teams, cross-border brands, and agencies.</p>
 
 <p align="center">
   <a href="#quick-start">Quick Start</a> ·
+  <a href="#use-cases">Use Cases</a> ·
   <a href="#core-capabilities">Core Capabilities</a> ·
   <a href="#channels--strategies">Channels &amp; Strategies</a> ·
   <a href="#architecture">Architecture</a> ·
@@ -35,9 +36,19 @@
 
 ---
 
-OVERDRIVE (`overdrive`, v1.0) is an ad operations workbench for short-drama teams expanding overseas. It pulls the most scattered parts of day-to-day ad ops into one self-hosted console: performance dashboards, multi-platform ad creation, tasks and dry-run previews, asset and strategy tooling, rules and guardrails, reporting, and a multi-tenant platform console for developers and platform operators.
+OVERDRIVE (`overdrive`, v1.0) is an ad operations workbench for teams running paid acquisition across multiple platforms. Whether you are in short-drama or web-novel exports, app or game growth, cross-border e-commerce, brand marketing, or an agency running ads for clients — as long as you buy traffic across Meta, TikTok, Google Ads and peers, it pulls the most scattered parts of day-to-day ad ops into one self-hosted console: performance dashboards, multi-platform ad creation, tasks and dry-run previews, asset and strategy tooling, rules and guardrails, reporting, and a multi-tenant platform console for developers and platform operators.
 
 Unlike tools that simply fire requests at ad platforms, OVERDRIVE is **dry-run first** by design: new ads default to draft/paused, real writes must be explicitly enabled and human-confirmed; missing metrics are labeled as missing permission / no data and never faked as 0; every high-risk action leaves an audit trail.
+
+## Use Cases
+
+OVERDRIVE is not tied to a single industry — its core is the "multi-platform + multi-account + multi-client" workflow:
+
+- **Short-drama / web-novel / content exporters**: multilingual creatives, bulk ad creation across accounts, drama archive and creative-fatigue monitoring
+- **App / game growth teams**: cross-channel user acquisition, per-channel permissions and quotas, sub-user collaboration
+- **Cross-border e-commerce / DTC brands**: multi-region and multi-product campaigns, consolidated reporting and CSV export
+- **Agencies / media-buying teams**: multi-tenant platform console — grant channels and strategies per client, review audits and data per client
+- **In-house ad platforms**: MIT-licensed, zero third-party dependencies, self-hosted and easy to extend
 
 ## Core Capabilities
 
@@ -208,9 +219,9 @@ python -m compileall -q overdrive tests
 
 > **If OVERDRIVE is the console your team has been looking for, don't just star it — say hi.**
 >
-> I'm the author. OVERDRIVE comes from real pain running short-drama ads overseas: inconsistent fields across platforms, live delivery you don't dare to enable, sub-user permissions that are hard to contain, platform and customer data mixed together. Add me on WeChat: [**Kyon9988**](docs/readme/wechat-qr.png) (click for the QR code), note **"OVERDRIVE + what you want to do"** (e.g. deploy / customize / compare notes), and I'll send you:
+> I'm the author. OVERDRIVE comes from real pain running multi-platform ads: inconsistent fields across platforms, live delivery you don't dare to enable, sub-user permissions that are hard to contain, platform and customer data mixed together. Add me on WeChat: [**Kyon9988**](docs/readme/wechat-qr.png) (click for the QR code), note **"OVERDRIVE + what you want to do"** (e.g. deploy / customize / compare notes), and I'll send you:
 >
-> - The "Short-drama ad console deployment checklist" (domain, reverse proxy, certificate auto-renewal, multi-tenant bootstrap)
+> - The "Multi-platform ad console deployment checklist" (domain, reverse proxy, certificate auto-renewal, multi-tenant bootstrap)
 > - The trilingual dictionary and platform-console structure templates
 > - Early notices on new versions and features
 >
