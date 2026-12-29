@@ -10,227 +10,138 @@
   <a href="README.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <b>English</b> · <a href="README.ja.md">日本語</a>
 </p>
 
-<p align="center">
-  <a href="#quick-start"><img src="https://img.shields.io/badge/Python-3.9%2B-0a84ff?style=flat-square" alt="Python 3.9+"></a>
-  <a href="#quick-start"><img src="https://img.shields.io/badge/dependencies-0-5e5ce6?style=flat-square" alt="Zero dependencies"></a>
-  <a href="#channels--strategies"><img src="https://img.shields.io/badge/channels-8-0a84ff?style=flat-square" alt="8 channels"></a>
-  <a href="#channels--strategies"><img src="https://img.shields.io/badge/strategies-9-5e5ce6?style=flat-square" alt="9 strategies"></a>
-  <a href="#deployment"><img src="https://img.shields.io/badge/deployment-self--hosted-111827?style=flat-square" alt="Self-hosted"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-5e5ce6?style=flat-square" alt="MIT License"></a>
-</p>
-
-<p align="center"><b>Multi-platform ad management system · multi-tenant · self-hosted · dry-run first</b></p>
-
-<p align="center">For teams running paid acquisition across multiple ad platforms: ad creation, task execution, creative and rule management, reporting, and a multi-tenant operations console.</p>
+<p align="center"><strong>Self-hosted ad management console</strong></p>
 
 <p align="center">
-  <a href="#quick-start">Quick Start</a> ·
-  <a href="#use-cases">Use Cases</a> ·
-  <a href="#core-capabilities">Core Capabilities</a> ·
-  <a href="#channels--strategies">Channels &amp; Strategies</a> ·
-  <a href="#architecture">Architecture</a> ·
-  <a href="#development--testing">Development &amp; Testing</a> ·
-  <a href="#documentation">Documentation</a> ·
-  <a href="#author--contact">Contact</a>
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#channel-support">Channel support</a> ·
+  <a href="#everyday-use">Everyday use</a> ·
+  <a href="#deployment">Deployment</a> ·
+  <a href="#development-and-testing">Development and testing</a> ·
+  <a href="#contact">Contact</a>
 </p>
 
----
+Use OVERDRIVE to prepare ads for several accounts at once. Choose the accounts, set budgets and select creatives, then review each API request before you run the task. You can use the web console or rerun a saved task file from the command line.
 
-OVERDRIVE (`overdrive`, v1.0) is a self-hosted ad management system. The backend uses only the Python standard library and stores data in SQLite (WAL); the UI runs in a browser. It integrates with 8 channels — Meta, TikTok, Google Ads, Kwai, Taboola, Outbrain, Microsoft Ads, and Apple Search Ads — and covers ad creation, batch tasks, dry-run previews, creative and rule management, dashboards, and a multi-tenant platform console with role-based access control.
+**Only Meta supports live ad creation.** You can configure tasks, preview requests and run simulations for all eight channels. OVERDRIVE blocks live writes to the other seven, even with `live` enabled.
 
-It is used by short-drama and web-novel exporters, app and game publishers, cross-border e-commerce brands, in-house marketing teams, agencies, and engineering teams building an internal ad platform.
+## Quick start
 
-The system runs in dry-run mode by default: it generates a complete request plan without sending write requests to ad platforms. New ads are created as drafts or paused; live delivery requires explicitly enabling `live` and human confirmation. Metrics that the platform does not return or the current account cannot access are shown as "permission missing / no data" instead of 0. User management, entitlement changes, password operations, and configuration changes are written to the audit log.
-
-## Use Cases
-
-One deployment can serve multiple teams and scenarios, with channels, strategies, and quotas configured per customer:
-
-- **Short-drama / web-novel / content exporters**: multilingual creatives, bulk ad creation across accounts, drama archive, creative-fatigue monitoring
-- **App / game publishers**: cross-channel user acquisition, per-channel permissions and quotas, sub-user collaboration
-- **Cross-border e-commerce / DTC brands**: multi-region and multi-product campaigns, consolidated reporting, CSV export
-- **Agencies / media-buying teams**: multi-tenant console with per-client channels, strategies, data, and audit views
-- **In-house ad platforms**: MIT-licensed foundation for internal development and customization
-
-## Core Capabilities
-
-### Dashboard
-
-The home screen is a dashboard scoped to the signed-in account: spend, impressions, clicks, conversions, CPA, and ROAS summaries; 7 / 14 / 30-day trends; channel breakdown; account ranking; guardrail and creative-fatigue signals; recent runs; and shortcuts. Data is filtered by role and only shows what the account is allowed to view.
-
-### Multi-platform ad creation
-
-A shared creation flow supports 8 channels and loads the corresponding form, field validation, and request plan per channel. It supports referencing custom audiences, geo packs, ad copy, tracking groups, and other resources, with required-field progress, parameter preview, and quota checks before submission.
-
-### Tasks, previews & dry runs
-
-- Task documents: save creation plans as reusable JSON, with visual editing and templates.
-- Preview & run: generate the full request plan first, then simulate with dry-run; live execution requires an explicit `live` flag and human confirmation.
-- Run records: task progress, succeeded / failed / skipped counts, and a JSONL ledger.
-
-### Assets & strategy tooling
-
-The asset library provides similarity tags, creative fatigue, and creative diagnostics. The resource pool manages geo packs, audience packs, copy packs, strategy groups, and tracking groups. Rules, growth planning, signal configuration, and safety guardrails turn recurring operations into reusable workflows.
-
-### Multi-tenant platform console
-
-A separate console for platform operators: customers (tenants) and plans, channel and advanced-strategy entitlements, a cross-customer spend dashboard, customer users and sub-users, password reset/view (super admin only, audited), audit logs, and team accounts.
-
-### Roles & isolation
-
-- **Platform side**: `super_admin` / `platform_op` — customer onboarding, entitlements, user management, and data viewing; no direct ad delivery.
-- **Customer side**: `admin` / `operator` / `analyst` / `viewer`. Data is isolated between customers; the customer admin and all sub-users of one customer share that customer's data.
-- **Sub-user scope**: a customer admin can set each sub-user's visible channels and available advanced strategies. Permissions can only narrow, never exceed what the platform granted the customer.
-
-### Trilingual UI
-
-The UI supports **中文 / English / 日本語**:
-
-- Language switching is available on the sign-in page, desktop top bar, and mobile floating control; the choice is stored in `localStorage` and persists across reloads.
-- UI text is translated by the local dictionary `web/i18n-dict.js` and runtime `web/i18n.js`, covering static HTML, JS-rendered text, and attributes such as `placeholder / title / aria-label`. Switching takes effect immediately without a reload.
-- Business data such as customer names, account names, and notes stays in its original form.
-
-## Channels & Strategies
-
-### Supported channels (8)
-
-| Channel | Channel | Channel | Channel |
-|---|---|---|---|
-| Meta | TikTok | Google Ads | Kwai |
-| Taboola | Outbrain | Microsoft Ads | Apple Search Ads |
-
-### Advanced delivery strategies (9)
-
-| Strategy | Description |
-|---|---|
-| CBO / ABO budget strategies | Switch between campaign budget (CBO) and ad-set budget (ABO), with CBO rule blocking |
-| Resource pool & strategy groups | Reuse copy / audience / geo / landing page / tracking / deep-link resources and strategy group templates |
-| Cross-product bulk scaling | Cross-product previews and dynamic naming across accounts × creatives × geo / audience combinations |
-| Automated rule patrols & rollback | Multi-condition patrols, execution thresholds, dry-run proposals, and rollback |
-| Risk guardrails / Kill Switch | Account-level stop-loss lines, volume guardrails, and circuit breakers |
-| Creative fatigue & signal diagnostics | Creative fatigue, similarity diagnostics, learning-phase checks, and read-only CAPI / EMQ audits |
-| Growth planning | ABO concept testing → CBO winner scaling planning workflow |
-| Live delivery execution | Can be enabled to send real requests (still requires credentials and human confirmation) |
-| Report export | CSV export and external report distribution |
-
-When onboarding a customer, you can apply one of 4 quick plan tiers (Basic / Advanced / Pro / Flagship) or customize channels, strategies, quotas, and expiry item by item.
-
-## Quick Start
-
-**Requirements**: Python 3.9+ (standard library only, no third-party packages), a modern browser.
+Install Git and Python 3.9 or later. The backend uses the Python standard library, and the web interface needs no build step. The commands below use `python3` on macOS and Linux. On Windows, substitute `py -3`.
 
 ```bash
-# 1. Prepare the config file (config.json is git-ignored and never committed)
-cp config.example.json config.json
-
-# 2. Start the private console (listens on 127.0.0.1 by default)
-python -m overdrive ui --port 8765
+git clone https://github.com/xzkyon-byte/overdrive.git
+cd overdrive
 ```
 
-Open `http://127.0.0.1:8765/`:
+### Preview the sample ads
 
-1. **First-time setup**: create the first platform super admin account;
-2. **Onboard a customer**: in "Platform Console → Customer Management", create a customer, pick a plan or check channels/strategies, and set quota and expiry;
-3. **Create a customer user**: add a customer admin from the customer row's "Users / Password"; to deliver ads, create your own internal customer and add a customer user, then sign in with that customer account;
-4. **Start running ads**: once signed in with the customer account, the dashboard, ad creation, tasks, assets, reports, and more are available.
-
-### CLI entry
-
-Besides the web console, you can run config checks, plan previews, and dry runs from the command line:
+The repository includes a [sample configuration](config.example.json) and [two sample tasks](tasks.example.json). You can try them without signing in, supplying credentials or starting the web server.
 
 ```bash
-python -m overdrive doctor   --config config.json
-python -m overdrive preview  --config config.json --tasks tasks.example.json
-python -m overdrive run      --config config.json --tasks tasks.example.json
-# All of the above default to dry-run; real requests are sent only with an explicit --live and real credentials
+python3 -m overdrive preview --config config.example.json --tasks tasks.example.json
 ```
 
-## Architecture
-
-The backend uses only the Python standard library and is split into modules by responsibility; the frontend is a build-free vanilla single-page app.
-
-| Module | Responsibility |
-|---|---|
-| `overdrive/webui.py` | HTTP console, static asset serving, login gate, tenant scoping, and permission checks |
-| `overdrive/iam.py` | Users, roles, permissions, sessions, salted PBKDF2 hashing, and encrypted password copies |
-| `overdrive/tenancy.py` | Customers (tenants), plans, channel & strategy catalog, entitlement normalization |
-| `overdrive/platforms.py` | 8-channel catalog, ad accounts, and channel credential management |
-| `overdrive/adapters.py` | Per-channel field definitions, validation, and request step builders |
-| `overdrive/meta.py` / `client.py` | Meta Graph API client and delivery endpoints |
-| `overdrive/reports.py` | Insights aggregation, daily/ad-set summaries, filters, and export |
-| `overdrive/rules.py` / `safety.py` / `signals.py` / `growth.py` | Automated rules, guardrails, signals, and growth planning |
-| `overdrive/jobs.py` / `queue.py` / `storage.py` | Task queue, dry-run/live execution, and ledgers |
-| `overdrive/vault.py` / `secretbox.py` | Credential vault and reversible password encryption |
-| `web/app.js` / `parity.js` / `platform.js` | Customer workspace, user & permissions, and platform console frontend logic |
-| `web/index.html` / `style.css` | Single-page app markup and theme styles (light / dark, responsive) |
-
-### Project structure
+Look for the request plans for `demo-alpha` and `demo-beta`. Check the last line against the expected summary.
 
 ```text
-overdrive/
-├── overdrive/              # Python backend (console, adapters, tenancy, reports, guardrails, ...)
-├── web/                    # Vanilla SPA frontend (incl. i18n.js / i18n-dict.js dictionaries)
-├── tests/                  # unittest unit and regression tests
-├── docs/                   # Development docs, deployment checklist, and local SVG assets
-├── README.md / README.zh-TW.md / README.en.md / README.ja.md  # Docs in 4 languages (zh-Hans / zh-Hant / en / ja)
-├── config.example.json     # Config template (no real credentials)
-├── requirements.txt        # Zero-dependency declaration
-├── tasks.example.json      # Example task document
-└── __main__.py             # Module entry point
+2 task(s), 3 ad unit(s). No requests sent.
 ```
 
-## Security & Design Principles
-
-- **Dry-run by default**: no real ad requests are sent proactively; only an explicit `live` executes real writes, and it still requires human approval.
-- **New ads default to paused/draft**: never auto-published, never auto-modify existing ad status.
-- **Missing metrics are never zeroed**: metrics the API does not return or the account cannot access are shown as "missing permission / no data". LLM and rule outputs are treated as suggestions, not executed directly.
-- **RBAC deny-by-default**: every write endpoint goes through a unified permission gate; anonymous users only get identity probing, everything else is 403; the console stays hidden until identity is confirmed.
-- **Tenant isolation**: business tables, accounts, reports, tasks, ledgers, and config keys are all scoped per customer; platform accounts never enter the ad delivery path.
-- **Credential isolation**: login passwords are salted and hashed; the reversible password copy is encrypted with a separate key file (`data/.secret.key`); credentials never enter version control.
-- **Session & login hardening**: sessions expire on idle (customers 7 days / platform staff 24 hours); login and bootstrap are throttled (10 failures per account or source per 15 minutes → 429); passwords use PBKDF2-SHA256 (600k iterations, legacy hashes upgrade automatically on login); every response carries a CSP header and server errors never echo stack traces.
-- **Audit trail**: customer onboarding/entitlements, user and password operations, audit viewing, config changes, and other sensitive actions are written to the audit log and archived per customer.
-
-## Development & Testing
+To see what gets recorded during a run, replace `preview` with `run`.
 
 ```bash
-# Run the full unit test suite
-python -m unittest discover -s tests
-
-# Syntax check
-python -m compileall -q overdrive tests
+python3 -m overdrive run --config config.example.json --tasks tasks.example.json
 ```
 
-- Tests require no real channel credentials; everything runs against local temp databases / test fixtures.
-- Frontend changes need no build; JS syntax can be checked with `node --check web/app.js web/parity.js web/platform.js` (Node is a local check tool only and is not needed at runtime).
-- Local runtime data is stored in `data/`, `config.json`, `runs/`, and `tasks.json`, all excluded by `.gitignore`; **do not commit them**.
+Check that `mode` is `dry-run` and `failed_steps` is an empty array. The `ledger` field points to a JSONL file in `runs/` with one line per step. Both commands run locally. Even if the simulation succeeds, the ad platform still needs to validate account permissions, creatives and budgets.
+
+### Set up the web console
+
+```bash
+python3 -m overdrive ui --port 8765
+```
+
+Open [http://127.0.0.1:8765/](http://127.0.0.1:8765/). The console works independently of the command-line example. On your first visit, create a workspace for the people who will manage ads.
+
+1. On **Create Admin Account**, create the platform super admin. Use that account to sign in to the **Platform Console**.
+2. Under **Customers**, create a customer and choose its channels, strategies and quotas. If you work alone, create a customer for yourself.
+3. In that customer's row, open **User / password** and add a user with the **Administrator** role. Sign out and sign back in as the new customer administrator.
+4. Under **Channels**, add an ad account for this customer. In **Create Ads**, select the account and creatives and enter a budget. Review the plan under **Preview & Run**.
+
+**Can you see customer management but no ad tools?** Platform users set up customers and grant permissions. Customer users prepare and run ad tasks. An ad account is the destination on Meta or another channel. The console checks that each task's `account_id` belongs to the current customer. The sample CLI tasks lack that association, so you can't use them unchanged to test the web workflow.
+
+## Channel support
+
+| Channel | Preview and dry run | Live ad creation |
+| --- | --- | --- |
+| Meta | Supported | Requires permission, valid credentials and live mode |
+| TikTok, Google Ads, Kwai, Taboola, Outbrain, Microsoft Ads, Apple Search Ads | Supported | Unavailable |
+
+### What each mode does
+
+| Action | Result |
+| --- | --- |
+| `preview` | Shows the campaign, ad set, creative and ad parameters for each task. |
+| `run` | Simulates execution by default and writes a local log. |
+| Enable `live` in the web console | The customer needs permission for live execution. Confirm the prompt to send requests. |
+| `run --live` on the command line | With valid credentials, this can send requests immediately. There is no confirmation prompt. |
+
+> [!WARNING]
+> Live creation changes the ad account, even when the new ads are paused. The samples use `PAUSED`. Keep `--live` out of the sample commands. For your own tasks, verify the target account, budget, ad count and status before you run them.
+
+## Everyday use
+
+- **Prepare a batch.** Save reusable copy, audiences, locations and landing pages in the resource pool. Preview how many ads the account and creative combinations will produce. Choose whether to set budgets at the campaign level (CBO) or ad set level (ABO).
+- **Check results.** The run history shows which steps succeeded, failed or were skipped. The dashboard shows spend, clicks and conversions within your permissions. If you see “No data available,” check the API response and your read permissions before drawing conclusions. A missing value doesn't mean zero.
+- **Manage a team.** The platform grants each customer access to channels and strategies. Customer administrators can narrow that access for operators, analysts and viewers. Members share their customer's data, so use a separate workspace for each client.
+
+<details>
+<summary>Strategies and roles</summary>
+
+Grant access by plan or by feature. Options include budget management, shared resources and strategy groups, bulk combinations, automated rules and rollback, account spending limits, creative and signal diagnostics, growth planning, live execution and report exports. These permissions cannot enable live creation on unsupported channels.
+
+| Scope | Roles | Responsibilities |
+| --- | --- | --- |
+| Platform | `super_admin`, `platform_op` | Customers, plans, users, permissions and audit logs |
+| Customer | `admin`, `operator`, `analyst`, `viewer` | The customer's ad accounts, tasks, creatives and reports, subject to role permissions |
+
+The console supports Simplified Chinese, English and Japanese. Customer names, account names and notes remain in their original language.
+
+</details>
 
 ## Deployment
 
-- In production, bind the service to loopback (default `127.0.0.1:8765`) and reverse-proxy via Nginx / Caddy with HTTPS enabled.
-- **First-time initialization must be done before public exposure** (the first super admin is created on the setup page while no users exist).
-- When backing up, save both `data/addesk.db` and `data/.secret.key`; for SQLite WAL mode, use `sqlite3 ... ".backup"` or copy `addesk.db*` after stopping the service.
-- For systemd, Nginx, certificate, upgrade, and rollback steps, see the [deployment checklist](docs/部署上线检查清单-OVERDRIVE.md) (Chinese).
+Create the super admin locally before giving your team access through an HTTPS reverse proxy. The console listens on the loopback interface at port `8765` by default. The [deployment checklist](docs/部署上线检查清单-OVERDRIVE.md) covers service installation, domain setup and rollback in Chinese.
 
-## Documentation
+- **Configuration.** For your own CLI tasks, copy `config.example.json` to `config.json` and edit it locally. Run `python3 -m overdrive doctor --config config.json` to inspect the settings. This offline check cannot validate credentials with the provider.
+- **Backups.** Use SQLite's backup facility or stop the service before copying `data/`. Keep both `addesk.db` and its matching `.secret.key`. Include local configuration, task files and `runs/` as needed.
+- **Access.** Restrict read access to runtime files and backups. The super admin can view saved passwords for some accounts. The audit log records these views. Check `git status` before committing, especially for `tasks.tenant*.json`, to avoid publishing customer tasks or credentials.
 
-- [OVERDRIVE Brand Upgrade & Site-wide Settings — Development Doc](docs/OVERDRIVE-品牌升级与全站设定开发文档.md) (Chinese)
-- [Platform Console · Multi-tenant Operations Console — Development Doc](docs/平台后台-多租户运营控制台-开发文档.md) (Chinese)
-- [Deployment Checklist](docs/部署上线检查清单-OVERDRIVE.md) (Chinese)
+## Development and testing
 
-## Author & Contact
+```bash
+python3 -m unittest discover -s tests
+python3 -m compileall -q overdrive tests
+```
 
-> **If OVERDRIVE fits your ad operations, feel free to reach out on WeChat.**
->
-> The project comes from real problems in multi-platform ad buying: inconsistent fields across channels, hesitation to enable live delivery, sub-user permissions that are hard to narrow, and platform and customer data getting mixed together. Add me on WeChat: [**Kyon9988**](docs/readme/wechat-qr.png) (click for the QR code), note **"OVERDRIVE + what you need"** (e.g. deployment / customization / general questions), and I'll send you:
->
-> - The "Multi-platform ad console deployment checklist" (domain, reverse proxy, certificate auto-renewal, multi-tenant setup)
-> - The trilingual dictionary and platform-console structure templates
-> - Release and feature updates
->
-> No group chats or broadcasts. If you only need the source code, it is all in the repository — no need to add me. If you want to apply the system to your own business, let's talk.
+If the scheduled report test returns zero rows, check the date in the [test fixture](tests/test_batch2.py). It uses `2026-12-18`, but the report covers the day of the test and the preceding six days. The assertion fails outside that window.
 
-## Notes
+Node.js is only needed for JavaScript syntax checks. Run `node --check web/app.js`, `node --check web/parity.js` and `node --check web/platform.js` separately.
 
-- Released under the [MIT License](LICENSE) — free to use, modify, and distribute (please keep the copyright and license notice).
-- The repository contains no real channel credentials, production config, databases, keys, or customer data.
-- This project is not affiliated with or endorsed by Meta, TikTok, Google, or any ad platform; all names and trademarks belong to their respective owners.
+| Area | Where to start |
+| --- | --- |
+| CLI, task queue and run history | [cli.py](overdrive/cli.py), [queue.py](overdrive/queue.py), [storage.py](overdrive/storage.py) |
+| Channel forms and live requests | [adapters.py](overdrive/adapters.py), [meta.py](overdrive/meta.py), [client.py](overdrive/client.py) |
+| Web interface, login and customer permissions | [web/](web/), [webui.py](overdrive/webui.py), [iam.py](overdrive/iam.py), [tenancy.py](overdrive/tenancy.py) |
+| Reports, rules and spending limits | [reports.py](overdrive/reports.py), [rules.py](overdrive/rules.py), [safety.py](overdrive/safety.py) |
+
+The design notes on the [multi-tenant console](docs/平台后台-多租户运营控制台-开发文档.md) and [branding and site settings](docs/OVERDRIVE-品牌升级与全站设定开发文档.md) are in Chinese.
+
+## Contact
+
+To report a problem, open an [issue](https://github.com/xzkyon-byte/overdrive/issues) with the channel, run mode, steps to reproduce and a redacted error message. Omit passwords, access tokens and full customer configurations.
+
+For deployment or customization, contact [Kyon9988](docs/readme/wechat-qr.png) on WeChat. Include “OVERDRIVE” and a brief description of what you need. You can ask for the deployment checklist, the three-language dictionary, a template for the platform console's directory structure or release updates.
+
+OVERDRIVE is available under the [MIT License](LICENSE). It is independent of the advertising platforms and has no endorsement from them. All trademarks belong to their respective owners.
